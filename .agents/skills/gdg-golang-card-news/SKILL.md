@@ -39,6 +39,7 @@ description: Creates date-organized GDG Golang Korea social media posts (Instagr
 카드뉴스 이미지만 만들지 말고, **각 소셜 채널에 바로 복사·붙여넣기해 올릴 수 있는 게시글 원고 `.md` 파일을 반드시 함께 작성**합니다.
 
 `YYYY-MM-DD/` 폴더를 생성하고 아래 문서를 작성합니다:
+- `post.json`: GitHub Pages 아카이브 빌드용 메타데이터 (`date`, `slug`, `title`, `summary`, `source_title`, `source_author`, `source_date`, `source_url`, `art_direction`, `social_links[]`)
 - `README.md`: 원문 메타데이터, 핵심 요약, 선택한 아트 디렉션, 채널 원고 링크, 이미지 미리보기 표
 - `instagram.md`: 복붙용 피드 캡션 + 해시태그 + 프로필 링크 CTA (`golangkorea.github.io/social`) + 스토리 티저 문구
 - `threads.md`: 3~5부작 대화형 타래 (`@golang.korea`, 마지막 글에 원문 링크)

@@ -1,0 +1,66 @@
+{{define "content"}}
+<section class="page-intro">
+  <h1>{{.Site.Title}}</h1>
+  <p>{{.Site.Description}}</p>
+</section>
+
+{{if .Latest}}
+<section class="featured-section" aria-label="최신 게시물">
+  {{if .Latest.CoverImage}}
+  <a class="featured-cover-link" href="posts/{{.Latest.Meta.Slug}}/">
+    <img src="posts/{{.Latest.Meta.Slug}}/images/{{.Latest.CoverImage}}" alt="{{.Latest.Meta.Title}} 카드뉴스 표지" loading="eager" />
+  </a>
+  {{end}}
+  <div class="featured-body">
+    <div class="meta-line">
+      <time datetime="{{.Latest.Meta.Date}}">{{.Latest.Meta.Date}}</time>
+      {{if .Latest.Meta.SourceTitle}}
+      <span>원문: <a class="text-link" href="{{.Latest.Meta.SourceURL}}" target="_blank" rel="noopener noreferrer">{{.Latest.Meta.SourceTitle}} ↗</a></span>
+      {{end}}
+      <span>카드뉴스 {{len .Latest.Images}}장</span>
+    </div>
+    <h2 class="featured-title">
+      <a href="posts/{{.Latest.Meta.Slug}}/">{{.Latest.Meta.Title}}</a>
+    </h2>
+    <p class="featured-summary">{{.Latest.Meta.Summary}}</p>
+    <div class="action-row">
+      <a class="primary-btn" href="posts/{{.Latest.Meta.Slug}}/">글과 카드뉴스 보기 →</a>
+      <a class="text-link" href="{{.Latest.Meta.SourceURL}}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
+    </div>
+    {{if .Latest.Meta.SocialLinks}}
+    <div class="social-row">
+      <span class="social-row-label">채널 링크</span>
+      {{range .Latest.Meta.SocialLinks}}
+      <a class="social-link-btn" href="{{.URL}}" target="_blank" rel="noopener noreferrer">
+        {{icon .Platform}}
+        <span>{{.Label}}</span>
+      </a>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+</section>
+{{end}}
+
+<section class="archive-section" aria-labelledby="archive-heading">
+  <h2 id="archive-heading">전체 포스트 아카이브</h2>
+  <ul class="archive-list">
+    {{range .Posts}}
+    <li class="archive-item">
+      <time class="archive-date" datetime="{{.Meta.Date}}">{{.Meta.Date}}</time>
+      <div>
+        <a class="archive-title" href="posts/{{.Meta.Slug}}/">{{.Meta.Title}}</a>
+        <p class="archive-sub">{{.Meta.Summary}}</p>
+      </div>
+      <div class="archive-channels" aria-label="{{.Meta.Title}} 소셜 링크">
+        {{range .Meta.SocialLinks}}
+        <a class="icon-btn" href="{{.URL}}" target="_blank" rel="noopener noreferrer" aria-label="{{.Label}}" title="{{.Label}}">
+          {{icon .Platform}}
+        </a>
+        {{end}}
+      </div>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}

@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-15",
+  "slug": "2026-12-15",
+  "title": "LLM 시대의 Go 기여: 이제 '무엇'보다 '왜'",
+  "summary": "AI 코드 생성이 쉬워지면서 Go 프로젝트 CL 제출량은 2배 이상 늘었지만 캐주얼 기여 머지율은 30%로 하락했습니다. Go 팀이 밝힌 사람의 코드 리뷰 원칙과 기여자 6대 기준을 정리합니다.",
+  "source_title": "Go Contributions in the LLM Era",
+  "source_author": "The Go team",
+  "source_date": "2026-12-14",
+  "source_url": "https://go.dev/blog/llm-era",
+  "art_direction": "Editorial Print / Monograph",
+  "social_links": [
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/golang.korea/",
+      "published": false
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@golang.korea?hl=ko",
+      "published": false
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com/GolangKorea",
+      "published": false
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/gdggo",
+      "published": false
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+      "published": false
+    }
+  ]
+}

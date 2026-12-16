@@ -1,0 +1,92 @@
+{
+  "title": "GDG Golang Korea 아카이브",
+  "brand": "GDG Golang Korea",
+  "handle": "@golangkorea",
+  "description": "한국 Go 언어 개발자 커뮤니티의 공식 기술 블로그 큐레이션, 카드뉴스, 소셜 채널 아카이브",
+  "base_url": "https://golangkorea.github.io/social-posts/",
+  "repo_url": "https://github.com/golangkorea/social-posts",
+  "social_hub_url": "https://golangkorea.github.io/social/",
+  "footer_groups": [
+    {
+      "title": "커뮤니티",
+      "links": [
+        {
+          "name": "Discord",
+          "handle": "discord.gg/v75QvczKCh",
+          "url": "https://discord.gg/v75QvczKCh",
+          "icon": "discord"
+        },
+        {
+          "name": "Slack",
+          "handle": "golang-korea.slack.com",
+          "url": "https://app.slack.com/t/golang-korea/join/Hc9Cghwdb6p",
+          "icon": "slack"
+        },
+        {
+          "name": "GitHub",
+          "handle": "github.com/golangkorea",
+          "url": "https://github.com/golangkorea",
+          "icon": "github"
+        }
+      ]
+    },
+    {
+      "title": "소셜 미디어",
+      "links": [
+        {
+          "name": "Instagram",
+          "handle": "@golang.korea",
+          "url": "https://www.instagram.com/golang.korea/",
+          "icon": "instagram"
+        },
+        {
+          "name": "Threads",
+          "handle": "@golang.korea",
+          "url": "https://www.threads.com/@golang.korea?hl=ko",
+          "icon": "threads"
+        },
+        {
+          "name": "X (Twitter)",
+          "handle": "@GolangKorea",
+          "url": "https://x.com/GolangKorea",
+          "icon": "x"
+        },
+        {
+          "name": "Facebook",
+          "handle": "facebook.com/gdggo",
+          "url": "https://www.facebook.com/gdggo",
+          "icon": "facebook"
+        },
+        {
+          "name": "YouTube",
+          "handle": "@golangkorea8237",
+          "url": "https://www.youtube.com/@golangkorea8237",
+          "icon": "youtube"
+        }
+      ]
+    },
+    {
+      "title": "링크드인 & 허브",
+      "links": [
+        {
+          "name": "LinkedIn 공식 페이지",
+          "handle": "company/gdg-golang-korea",
+          "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+          "icon": "linkedin"
+        },
+        {
+          "name": "LinkedIn 커뮤니티 그룹",
+          "handle": "groups/14515625",
+          "url": "https://www.linkedin.com/groups/14515625/",
+          "icon": "linkedin"
+        },
+        {
+          "name": "공식 링크 허브",
+          "handle": "golangkorea.github.io/social",
+          "url": "https://golangkorea.github.io/social/",
+          "icon": "github"
+        }
+      ]
+    }
+  ]
+}

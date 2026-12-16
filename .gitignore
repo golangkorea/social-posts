@@ -12,3 +12,7 @@ Thumbs.db
 # Editors
 .vscode/
 .idea/
+
+# Build output
+dist/
+

@@ -1,17 +1,49 @@
 # social-posts
 
-GDG Golang Korea 공식 소셜 미디어 포스팅 텍스트 및 카드뉴스 이미지 아카이브 저장소입니다.
+GDG Golang Korea 공식 소셜 미디어 포스팅 텍스트, 카드뉴스 이미지, 그리고 **GitHub Pages 아카이브 블로그**를 함께 관리하는 Go 1.27 기반 저장소입니다.
+
+- **라이브 아카이브 (GitHub Pages)**: https://golangkorea.github.io/social-posts/
+- **공식 링크 허브**: https://golangkorea.github.io/social/
+
+---
 
 ## 폴더 구조 및 네이밍 규칙
 
 - 모든 포스팅 자료는 **작성/발행 기준 날짜(`YYYY-MM-DD/`)** 폴더 아래에 정리합니다.
-- 각 날짜 폴더 구성 예시:
+- 각 날짜 폴더 구성:
+  - `post.json`: GitHub Pages 블로그 빌드용 메타데이터 및 채널별 링크(`social_links[]`)
   - `README.md`: 원문 메타데이터, 핵심 요약, 채널별 파일 목록 및 카드뉴스 프리뷰
   - `instagram.md`: 인스타그램 피드 캐러셀 캡션, 스토리 문구 및 해시태그
   - `threads.md`: Threads 타래(`1/N` ~ `N/N`) 초안
   - `x.md`: X(Twitter) 단문 및 타래 초안
   - `facebook_linkedin.md`: Facebook 페이지 및 LinkedIn 공유용 상세 본문
   - `images/`: 게시글 주제별 맞춤 아트 디렉션으로 제작된 카드뉴스 PNG (`01_*.png` ~ `0N_*.png`)
+
+---
+
+## Go 정적 블로그 / 아카이브 사이트
+
+`main.go`와 `internal/archive/` 패키지가 외부 의존성 없는 **순수 Go 1.27 표준 라이브러리**만으로 각 날짜 폴더(`YYYY-MM-DD/post.json`, `README.md`, `images/`, 채널 `.md`)와 전역 푸터 설정(`data/site.json`)을 읽어 `dist/`에 정적 사이트를 생성합니다.
+
+- **홈 (`/`)**: 최신 포스트 하이라이트, 카드뉴스 표지 미리보기, 글별 소셜 링크, 전체 아카이브 목록, GDG Golang Korea 전체 소셜 푸터
+- **포스트 상세 (`/posts/YYYY-MM-DD/`)**: 글별 소셜 채널 링크, 6장 카드뉴스 인터랙티브 캐러셀/확대 보기, 핵심 요약 본문, 채널별 복붙 원고 탭
+
+### 로컬 테스트 및 미리보기
+
+```bash
+# 단위 테스트 실행
+go test -race -v ./...
+
+# 정적 사이트 빌드 (dist/)
+go run . -out dist
+
+# 빌드 후 로컬 HTTP 미리보기 서버 실행
+go run . -out dist -serve :8080
+```
+
+`main` 브랜치에 푸시하면 [.github/workflows/deploy.yml](./.github/workflows/deploy.yml)가 테스트(`go test -v ./...`)와 정적 빌드(`go run . -out dist`)를 거쳐 GitHub Pages에 자동 배포합니다.
+
+---
 
 ## 재사용 카드뉴스 생성 스킬
 
@@ -20,6 +52,8 @@ GDG Golang Korea 공식 소셜 미디어 포스팅 텍스트 및 카드뉴스 �
 - 스킬 정의: [.agents/skills/gdg-golang-card-news/SKILL.md](./.agents/skills/gdg-golang-card-news/SKILL.md)
 - 아트 디렉션 가이드: [.agents/skills/gdg-golang-card-news/references/design-system.md](./.agents/skills/gdg-golang-card-news/references/design-system.md)
 - 보조 HTML→PNG 렌더러(선택): [.agents/skills/gdg-golang-card-news/scripts/render_cards.py](./.agents/skills/gdg-golang-card-news/scripts/render_cards.py)
+
+---
 
 ## 아카이브 목록
 

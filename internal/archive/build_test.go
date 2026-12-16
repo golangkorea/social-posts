@@ -86,13 +86,14 @@ func TestBuildGeneratesStaticArchiveAndPosts(t *testing.T) {
 		"images/01_cover.png",
 		"images/06_outro.png",
 		"https://go.dev/blog/llm-era",
-		"panel-instagram",
-		"panel-threads",
-		"panel-x",
-		"panel-facebook_linkedin",
 	} {
 		if !strings.Contains(postStr, want) {
 			t.Fatalf("post index.html missing expected content %q", want)
+		}
+	}
+	for _, unwanted := range []string{"채널별 원고", "copy-section"} {
+		if strings.Contains(postStr, unwanted) {
+			t.Fatalf("post index.html should not contain %q", unwanted)
 		}
 	}
 }

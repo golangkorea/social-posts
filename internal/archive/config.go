@@ -64,21 +64,13 @@ type SocialLink struct {
 	Published bool   `json:"published"`
 }
 
-// ChannelCopy holds copy-paste-ready social media copy loaded from *.md files.
-type ChannelCopy struct {
-	ID    string
-	Label string
-	Body  string
-}
-
 // Post represents a complete parsed social post ready for rendering.
 type Post struct {
-	Meta         PostMeta
-	DirPath      string
-	Images       []string
-	CoverImage   string
-	BodyHTML     template.HTML
-	ChannelTexts []ChannelCopy
+	Meta       PostMeta
+	DirPath    string
+	Images     []string
+	CoverImage string
+	BodyHTML   template.HTML
 }
 
 // LoadSite loads and validates data/site.json.
@@ -211,15 +203,12 @@ func loadPost(postDir, dirName string) (Post, error) {
 	summaryMD := ExtractSummarySection(string(readmeBytes))
 	bodyHTML := RenderMarkdownHTML(summaryMD)
 
-	channels := loadChannelCopies(postDir)
-
 	return Post{
-		Meta:         meta,
-		DirPath:      postDir,
-		Images:       images,
-		CoverImage:   cover,
-		BodyHTML:     template.HTML(bodyHTML), //nolint:gosec // RenderMarkdownHTML escapes all HTML before formatting
-		ChannelTexts: channels,
+		Meta:       meta,
+		DirPath:    postDir,
+		Images:     images,
+		CoverImage: cover,
+		BodyHTML:   template.HTML(bodyHTML), //nolint:gosec // RenderMarkdownHTML escapes all HTML before formatting
 	}, nil
 }
 
@@ -243,36 +232,6 @@ func discoverImages(imagesDir string) ([]string, error) {
 	}
 	slices.Sort(names)
 	return names, nil
-}
-
-func loadChannelCopies(postDir string) []ChannelCopy {
-	specs := []struct {
-		id    string
-		label string
-		file  string
-	}{
-		{"instagram", "Instagram", "instagram.md"},
-		{"threads", "Threads", "threads.md"},
-		{"x", "X", "x.md"},
-		{"facebook_linkedin", "Facebook · LinkedIn", "facebook_linkedin.md"},
-	}
-	var out []ChannelCopy
-	for _, s := range specs {
-		raw, err := os.ReadFile(filepath.Join(postDir, s.file))
-		if err != nil {
-			continue
-		}
-		body := ExtractChannelCopy(string(raw))
-		if body == "" {
-			continue
-		}
-		out = append(out, ChannelCopy{
-			ID:    s.id,
-			Label: s.label,
-			Body:  body,
-		})
-	}
-	return out
 }
 
 func validateHTTPURL(raw string) error {

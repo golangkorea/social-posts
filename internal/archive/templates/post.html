@@ -55,28 +55,6 @@
       <h2>핵심 정리</h2>
       {{.Post.BodyHTML}}
     </article>
-
-    {{if .Post.ChannelTexts}}
-    <section class="copy-section" aria-label="채널별 포스팅 원고">
-      <div class="copy-header">
-        <h2>채널별 원고</h2>
-        <div class="tab-group" role="tablist" aria-label="소셜 채널 선택">
-          {{range $idx, $ch := .Post.ChannelTexts}}
-          <button type="button" class="tab-btn" role="tab" id="tab-{{$ch.ID}}" aria-controls="panel-{{$ch.ID}}" aria-selected="{{if eq $idx 0}}true{{else}}false{{end}}" data-tab="{{$ch.ID}}">{{$ch.Label}}</button>
-          {{end}}
-        </div>
-      </div>
-
-      {{range $idx, $ch := .Post.ChannelTexts}}
-      <div class="copy-box" role="tabpanel" id="panel-{{$ch.ID}}" aria-labelledby="tab-{{$ch.ID}}"{{if ne $idx 0}} hidden{{end}}>
-        <div class="copy-action-bar">
-          <button type="button" class="copy-btn" data-copy-target="pre-{{$ch.ID}}">본문 복사</button>
-        </div>
-        <pre class="copy-pre" id="pre-{{$ch.ID}}">{{$ch.Body}}</pre>
-      </div>
-      {{end}}
-    </section>
-    {{end}}
   </div>
 </div>
 
@@ -159,28 +137,6 @@
     if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'PRE') goTo(current + 1);
   });
   setActive(0);
-
-  // Channel tabs & copy
-  const tabBtns = Array.from(document.querySelectorAll('[data-tab]'));
-  const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      tabBtns.forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === target ? 'true' : 'false'));
-      panels.forEach((p) => { p.hidden = p.id !== 'panel-' + target; });
-    });
-  });
-
-  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const pre = document.getElementById(btn.dataset.copyTarget);
-      if (!pre || !navigator.clipboard) return;
-      await navigator.clipboard.writeText(pre.textContent || '');
-      const prev = btn.textContent;
-      btn.textContent = '복사됨';
-      setTimeout(() => { btn.textContent = prev; }, 1600);
-    });
-  });
 })();
 </script>
 {{end}}

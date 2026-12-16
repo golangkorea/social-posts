@@ -40,18 +40,6 @@ func ExtractSummarySection(md string) string {
 	return strings.TrimSpace(strings.Join(out, "\n"))
 }
 
-// ExtractChannelCopy extracts clean copy-pasteable post body text from a channel *.md file.
-func ExtractChannelCopy(md string) string {
-	norm := strings.ReplaceAll(md, "\r\n", "\n")
-	if _, rest, ok := strings.Cut(norm, "\n---\n"); ok {
-		norm = rest
-	}
-	norm = strings.TrimSpace(norm)
-	norm = strings.TrimPrefix(norm, "## 복붙용 피드 본문")
-	norm = strings.TrimPrefix(norm, "## 복붙용 본문")
-	return strings.TrimSpace(norm)
-}
-
 // RenderMarkdownHTML renders a safe subset of Markdown (headings, lists, paragraphs,
 // inline code, bold, and http/https links) to HTML with full input escaping.
 func RenderMarkdownHTML(md string) string {

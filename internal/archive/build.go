@@ -13,6 +13,9 @@ import (
 //go:embed templates/*.html
 var templateFS embed.FS
 
+//go:embed assets/*
+var assetFS embed.FS
+
 // BuildOptions configures static archive generation.
 type BuildOptions struct {
 	RootDir    string
@@ -241,6 +244,15 @@ func BuildWithOptions(opts BuildOptions) error {
 	robots := fmt.Sprintf("User-agent: *\nAllow: /\n\nSitemap: %s\n", site.BaseURL)
 	if err := os.WriteFile(filepath.Join(opts.OutDir, "robots.txt"), []byte(robots), 0o644); err != nil {
 		return fmt.Errorf("write robots.txt: %w", err)
+	}
+	for _, name := range []string{"favicon.svg", "favicon-32x32.png", "apple-touch-icon.png", "favicon.ico"} {
+		data, err := assetFS.ReadFile("assets/" + name)
+		if err != nil {
+			return fmt.Errorf("read embedded asset %s: %w", name, err)
+		}
+		if err := os.WriteFile(filepath.Join(opts.OutDir, name), data, 0o644); err != nil {
+			return fmt.Errorf("write asset %s: %w", name, err)
+		}
 	}
 	return nil
 }

@@ -11,6 +11,10 @@
   <meta property="og:description" content="{{.Description}}" />
   <meta property="og:url" content="{{.Canonical}}" />
   {{if .Post}}{{if .Post.CoverImage}}<meta property="og:image" content="{{.Site.BaseURL}}posts/{{.Post.Meta.Slug}}/images/{{.Post.CoverImage}}" />{{end}}{{else if .Latest}}{{if .Latest.CoverImage}}<meta property="og:image" content="{{.Site.BaseURL}}posts/{{.Latest.Meta.Slug}}/images/{{.Latest.CoverImage}}" />{{end}}{{end}}
+  <link rel="icon" type="image/svg+xml" href="{{.RootRel}}favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{{.RootRel}}favicon-32x32.png" />
+  <link rel="icon" href="{{.RootRel}}favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{.RootRel}}apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>

@@ -40,6 +40,10 @@ func TestBuildGeneratesStaticArchiveAndPosts(t *testing.T) {
 		"404.html",
 		".nojekyll",
 		"robots.txt",
+		"favicon.svg",
+		"favicon-32x32.png",
+		"apple-touch-icon.png",
+		"favicon.ico",
 		filepath.Join("posts", "2026-12-15", "index.html"),
 		filepath.Join("posts", "2026-12-15", "images", "01_cover.png"),
 		filepath.Join("posts", "2026-12-15", "images", "06_outro.png"),
@@ -62,6 +66,7 @@ func TestBuildGeneratesStaticArchiveAndPosts(t *testing.T) {
 	homeStr := string(homeHTML)
 	for _, want := range []string{
 		"GDG Golang Korea 아카이브",
+		`href="./favicon.svg"`,
 		"posts/2026-12-15/",
 		"https://www.instagram.com/golang.korea/",
 		"https://www.threads.com/@golang.korea?hl=ko",

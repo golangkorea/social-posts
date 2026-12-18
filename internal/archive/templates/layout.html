@@ -599,6 +599,54 @@
       text-underline-offset: 3px;
     }
 
+    /* Highlight excerpts & code cards */
+    .highlights-section {
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .highlights-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .highlights-count {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .highlight-card {
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      text-align: left;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease);
+    }
+
+    .highlight-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .highlight-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
     /* Lightbox */
     .lightbox {
       position: fixed;
@@ -617,7 +665,9 @@
 
     .lightbox img {
       max-height: 90vh;
-      max-width: min(92vw, 720px);
+      max-width: min(92vw, 960px);
+      width: auto;
+      height: auto;
       border-radius: 10px;
     }
 

@@ -171,6 +171,18 @@ func BuildWithOptions(opts BuildOptions) error {
 				return fmt.Errorf("copy image %s: %w", src, err)
 			}
 		}
+		if len(p.Highlights) > 0 {
+			if err := os.MkdirAll(filepath.Join(postOutDir, "highlights"), 0o755); err != nil {
+				return fmt.Errorf("create post highlights dir %s: %w", p.Meta.Slug, err)
+			}
+			for _, hl := range p.Highlights {
+				src := filepath.Join(p.DirPath, "highlights", hl)
+				dst := filepath.Join(postOutDir, "highlights", hl)
+				if err := copyFile(src, dst); err != nil {
+					return fmt.Errorf("copy highlight %s: %w", src, err)
+				}
+			}
+		}
 		postData := pageData{
 			Site:        site,
 			PageTitle:   fmt.Sprintf("%s — %s", p.Meta.Title, site.Brand),

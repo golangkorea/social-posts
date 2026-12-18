@@ -1,11 +1,11 @@
 # Threads 타래 원고 (`@golang.korea`)
 
-- **발행 방식**: 4개 연속 스레드(타래), 각 글에 아래 추천 카드 첨부
+- **발행 방식**: 4개 연속 스레드(타래), 각 글에 아래 추천 카드 + 원문/코드 하이라이트(`highlights/`) 페어링 첨부
 - **원문 링크**: 마지막 타래(4/4)에 배치
 
 ---
 
-## [1/4] 리뉴얼 안내 + 번역 최신화 (`01_cover.png`, `02_translation_update.png`)
+## [1/4] 리뉴얼 안내 + 번역 최신화 (`images/01_cover.png`, `images/02_translation_update.png`, `highlights/01_code_loopvar_card.png`, `highlights/02_excerpt_concurrency_dark.png`)
 
 「Effective Go (효과적인 Go 프로그래밍)」 한국어판이 전면 리뉴얼되었습니다.
 
@@ -13,7 +13,7 @@
 
 ---
 
-## [2/4] Go 1.26 신규 웹 뷰어 오픈 (`03_new_viewer.png`)
+## [2/4] Go 1.26 신규 웹 뷰어 오픈 (`images/03_new_viewer.png`)
 
 보기 불편했던 레거시 GitBook 대신, Go 1.26으로 직접 만든 정적 문서 생성기(cmd/sitegen) 기반의 새 웹 뷰어(golangkorea.github.io/effective-go/)를 열었습니다.
 
@@ -21,7 +21,7 @@ Goldmark 마크다운 엔진과 Chroma 코드 하이라이팅을 적용했고, �
 
 ---
 
-## [3/4] 읽기 경험과 16개 핵심 장 (`04_reading_ux.png`, `05_chapters.png`)
+## [3/4] 읽기 경험과 16개 핵심 장 (`images/04_reading_ux.png`, `images/05_chapters.png`)
 
 문서 읽는 흐름을 방해하지 않는 실용적인 기능도 담았습니다.
 
@@ -33,7 +33,7 @@ Goldmark 마크다운 엔진과 Chroma 코드 하이라이팅을 적용했고, �
 
 ---
 
-## [4/4] 링크 & 커뮤니티 질문 (`06_outro.png`)
+## [4/4] 링크 & 커뮤니티 질문 (`images/06_outro.png`)
 
 Go를 막 시작하신 분도, 오랜만에 Go다운 관용구를 복습하고 싶은 분도 새 웹 뷰어에서 편하게 읽어보세요. 오탈자 제보와 번역 개선 PR도 언제든 열려 있습니다.
 

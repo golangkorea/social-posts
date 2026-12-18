@@ -67,6 +67,7 @@ go run . -out dist -serve :8080
 | :--- | :--- | :--- | :--- |
 | 2026-12-19 | Golang News 정기 발행 재개 (매달 1일 한국어 Go 월간 큐레이션) | [github.com/golangkorea/golang-news](https://github.com/golangkorea/golang-news) | [2026-12-19/golang-news-reboot](./2026-12-19/golang-news-reboot/) |
 | 2026-12-19 | Golang News 2026년 12월호 (리부트호 · Season 2) | [golang-news/issues/2026-12.md](https://github.com/golangkorea/golang-news/blob/master/issues/2026-12.md) | [2026-12-19/golang-news-2026-12](./2026-12-19/golang-news-2026-12/) |
+| 2026-12-19 | Golang News 2026년 11월호 (Go 17주년 · json/v2 · 제네릭 컬렉션) | [golang-news/issues/2026-11.md](https://github.com/golangkorea/golang-news/blob/master/issues/2026-11.md) | [2026-12-19/golang-news-2026-11](./2026-12-19/golang-news-2026-11/) |
 | 2026-12-19 | Go 언어 명세(golang-spec) 한국어판 Go 1.27 전면 리뉴얼 | [github.com/golangkorea/golang-spec](https://github.com/golangkorea/golang-spec) | [2026-12-19/golang-spec-renewal](./2026-12-19/golang-spec-renewal/) |
 | 2026-12-19 | Effective Go 한국어판 전면 리뉴얼 (Go 1.26 최신화 & 웹 뷰어) | [github.com/golangkorea/effective-go](https://github.com/golangkorea/effective-go) | [2026-12-19/effective-go-renewal](./2026-12-19/effective-go-renewal/) |
 | 2026-12-18 | Go vs Rust: What happens under the hood (내부 동작 원리로 보는 선택) | [planetscale.com/blog/go-vs-rust](https://planetscale.com/blog/go-vs-rust) | [2026-12-18/go-vs-rust](./2026-12-18/go-vs-rust/) |

@@ -59,3 +59,13 @@
 | 05 | `images/05_concurrency.png` | 동시성 & 안전성 — 고루틴(2 KB) vs Tokio & 데이터 레이스 | ![05_concurrency](./images/05_concurrency.png) |
 | 06 | `images/06_when_to_pick.png` | 실전 선택 기준 — Go vs Rust 용도 및 PlanetScale 사례 | ![06_when_to_pick](./images/06_when_to_pick.png) |
 | 07 | `images/07_outro.png` | 핵심 요약 — 런타임 vs 컴파일 타임 비용 & 커뮤니티 질문 | ![07_outro](./images/07_outro.png) |
+
+---
+
+## 원문 & 코드 하이라이트 (`highlights/`, Threads · X 타래 병행 첨부용)
+
+| 순서 | 파일 | 종류 | 내용 | 미리보기 |
+| :---: | :--- | :--- | :--- | :--- |
+| 01 | `highlights/01_excerpt_benchmarks_dark.png` | 원문 형광펜 클립 (다크) | Anthropic CPU/메모리 절감, Laravel Cloud 벤치마크 & 콜드 빌드 3배 원문 발췌 | ![01_excerpt_benchmarks_dark](./highlights/01_excerpt_benchmarks_dark.png) |
+| 02 | `highlights/02_excerpt_tradeoffs_dark.png` | 원문 형광펜 클립 (다크) | Go 이스케이프 분석, 런타임 vs 베어 바이너리 & PlanetScale 실무 사례 발췌 | ![02_excerpt_tradeoffs_dark](./highlights/02_excerpt_tradeoffs_dark.png) |
+| 03 | `highlights/03_code_escape_card.png` | 코드 하이라이트 카드 (`4:5`) | Go 이스케이프 분석(`&u`, `go worker`) vs Rust Borrow Checker(`E0499`) 비교 | ![03_code_escape_card](./highlights/03_code_escape_card.png) |

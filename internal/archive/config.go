@@ -74,6 +74,7 @@ type Post struct {
 	Meta       PostMeta
 	DirPath    string
 	Images     []string
+	Highlights []string
 	CoverImage string
 	BodyHTML   template.HTML
 }
@@ -272,6 +273,10 @@ func loadPost(postDir, defaultDate, defaultSlug string) (Post, error) {
 	if err != nil {
 		return Post{}, err
 	}
+	highlights, err := discoverImages(filepath.Join(postDir, "highlights"))
+	if err != nil {
+		return Post{}, err
+	}
 	var cover string
 	if len(images) > 0 {
 		cover = images[0]
@@ -288,6 +293,7 @@ func loadPost(postDir, defaultDate, defaultSlug string) (Post, error) {
 		Meta:       meta,
 		DirPath:    postDir,
 		Images:     images,
+		Highlights: highlights,
 		CoverImage: cover,
 		BodyHTML:   template.HTML(bodyHTML), //nolint:gosec // RenderMarkdownHTML escapes all HTML before formatting
 	}, nil

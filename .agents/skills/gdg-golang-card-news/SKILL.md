@@ -45,8 +45,8 @@ description: Creates date-organized GDG Golang Korea social media posts (Instagr
 - `post.json`: GitHub Pages 아카이브 빌드용 메타데이터 (`date`, `slug`, `title`, `summary`, `source_title`, `source_author`, `source_date`, `source_url`, `art_direction`, `social_links[]`)
 - `README.md`: 원문 메타데이터, 핵심 요약, 선택한 아트 디렉션, 채널 원고 링크, 이미지 미리보기 표
 - `instagram.md`: 복붙용 피드 캡션 + 해시태그 + 프로필 링크 CTA (`golangkorea.github.io/social`) + `4:5` 원본 비율 업로드 안내 + 스토리 티저 문구
-- `threads.md`: 3~5부작 대화형 타래 (`@golang.korea`, 마지막 글에 원문 링크)
-- `x.md`: 단문(추천 4장 명시) + 4연속 타래 버전
+- `threads.md`: 3~5부작 대화형 타래 (`@golang.korea`, 마지막 글에 원문 링크; `highlights/` 폴더가 있을 때는 각 `[k/N]` 타래 헤더에 `images/`와 `highlights/` 첨부 조합을 함께 명시)
+- `x.md`: 단문(추천 4장 명시) + 4연속 타래 버전 (`highlights/` 폴더가 있을 때는 각 타래 트윗당 최대 4장 한도 내에서 `images/` + `highlights/` 원문·코드 하이라이트 페어링 명시)
 - `facebook_linkedin.md`: Facebook 페이지(`facebook.com/gdggo`) & LinkedIn(`company/gdg-golang-korea`) 복붙용 상세 본문
 
 **게시글 `.md` 작성 원칙 (Anti-AI-Copy)**:
@@ -66,8 +66,15 @@ description: Creates date-organized GDG Golang Korea social media posts (Instagr
    - 모든 이미지를 `YYYY-MM-DD/images/01_*.png` (또는 `YYYY-MM-DD/<slug>/images/01_*.png`)로 저장/변환(`sips -s format png`)합니다.
    - 인스타그램 피드(`4:5`, `1080×1350`)와 프로필 그리드(`3:4`, 중앙 `1012×1350`) 모두에서 잘림이나 화질 저하가 없도록, Nano Banana 출력(`3:4` `864×1152`)에 대해 `scripts/frame_instagram_4x5.py --dir <images_dir> --mode <grid|mirror>`를 실행해 **최종 `1080×1350` PNG (좌우 `34px` 그리드 안전 여백)**로 맞춥니다.
    - **모든 장을 `read_file`로 직접 열어** 한글 오탈자, 잘림, 경계선 이음새, 톤 일관성을 검수하고, 문제가 있는 장만 재생성합니다.
+4. **원문 형광펜 하이라이트(`highlights/`) & 코드 하이라이트 카드 (하이브리드 워크플로우)**:
+   - 블로그·기술 아티클을 다룰 때는 원문 핵심 문장을 노란 형광펜(`==...==`)으로 강조한 발췌 이미지(`highlights/01_*.png`)와 Go/Rust 코드 하이라이트 카드를 함께 제작할 수 있습니다.
+   - 코드 스니펫, 기호(`{}`, `:=`, `~T`), 영문 원문 발췌처럼 오탈자 0%가 중요한 슬라이드는 `scripts/render_highlights.py --spec <highlights.json> --out <post_dir>/highlights` (Headless Chrome)로 렌더링합니다:
+     - `type: "excerpt"` (`theme: "dark"` 기본 또는 `"light"`/`"editorial"`): 원문 단락과 노란 형광펜 마커를 선명하게 캡처 (`format: "clip"`은 X·Threads·LinkedIn용 자동 높이, `format: "card"`는 인스타 `1080×1350` 세로형).
+     - `type: "code"` (`format: "card"`, `1080×1350`): Go/Rust 구문 강조 + 특정 줄/구문 노란 형광펜 강조 + 해당 포스트의 아트 디렉션 팔레트(`editorial`, `swiss`, `risograph`, `craft`, `blueprint`)와 폴리오 바를 일치시켜 캐러셀(`images/`)이나 `highlights/`에 자연스럽게 통합.
+   - Nano Banana 3 카드뉴스(`images/`) 내부에서도 짧은 핵심 수치나 문구에는 과도한 네온이 아닌 매트 형광펜 마커 스트로크(`#F6E27A`)를 절제해 사용할 수 있습니다.
+   - `highlights/`를 생성한 포스트는 `threads.md`·`x.md` 타래에 요약 카드(`images/`)와 원문·코드 하이라이트(`highlights/`)를 페어링해 첨부 가이드를 명시하고, `README.md`에도 `## 원문 & 코드 하이라이트` 미리보기 표를 추가합니다.
 
-> **참고 (선택)**: 코드 스니펫이나 복잡한 표가 많아 픽셀 단위 HTML 렌더링이 꼭 필요한 게시물은 `scripts/render_cards.py` (Headless Chrome `1080×1350`)를 보조 도구로 사용할 수 있습니다.
+> **참고 (선택)**: 코드 스니펫이나 복잡한 표가 많아 픽셀 단위 HTML 렌더링이 꼭 필요한 게시물은 `scripts/render_cards.py` 또는 `scripts/render_highlights.py` (Headless Chrome)를 함께 사용합니다.
 
 ### Step 5. 루트 아카이브 갱신
 - 루트 `README.md`의 아카이브 테이블에 새 날짜 항목을 추가합니다.

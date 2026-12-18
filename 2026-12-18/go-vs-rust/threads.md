@@ -1,11 +1,11 @@
 # Threads 타래 원고 (`@golang.korea`)
 
-- **발행 방식**: 5개 연속 스레드(타래), 각 글에 아래 추천 카드 첨부
+- **발행 방식**: 5개 연속 스레드(타래), 각 글에 아래 추천 카드 + 원문/코드 하이라이트(`highlights/`) 페어링 첨부
 - **원문 링크**: 마지막 타래(5/5)에 배치
 
 ---
 
-## [1/5] 훅 + 왜 다시 Go와 Rust인가 (`01_cover.png`, `02_why_compiled.png`)
+## [1/5] 훅 + 왜 다시 Go와 Rust인가 (`images/01_cover.png`, `images/02_why_compiled.png`, `highlights/01_excerpt_benchmarks_dark.png`)
 
 PlanetScale 엔지니어링 블로그에 올라온 「Go vs Rust: What happens under the hood」를 정리했습니다.
 
@@ -24,7 +24,7 @@ Go는 LLVM 없이 자체 컴파일러(cmd/compile)로 빠르게 빌드하고 GC�
 
 ---
 
-## [3/5] 메모리 관리 방식 (`04_memory.png`)
+## [3/5] 메모리 관리 방식 (`images/04_memory.png`, `highlights/03_code_escape_card.png`)
 
 메모리 관리에서도 철학이 극명하게 갈립니다.
 
@@ -42,7 +42,7 @@ Rust는 기본 OS 스레드가 2 MB 스택을 쓰기 때문에 대규모 동시�
 
 ---
 
-## [5/5] 실전 선택 기준 & 원문 링크 (`06_when_to_pick.png`, `07_outro.png`)
+## [5/5] 실전 선택 기준 & 원문 링크 (`images/06_when_to_pick.png`, `images/07_outro.png`, `highlights/02_excerpt_tradeoffs_dark.png`)
 
 결국 승자는 없고 "비용을 언제 지불할 것인가"의 문제입니다.
 

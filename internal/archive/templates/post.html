@@ -55,6 +55,22 @@
       <h2>핵심 정리</h2>
       {{.Post.BodyHTML}}
     </article>
+
+    {{if .Post.Highlights}}
+    <section class="highlights-section" aria-label="원문 및 코드 하이라이트">
+      <div class="highlights-head">
+        <h2>원문 &amp; 코드 하이라이트</h2>
+        <span class="highlights-count">{{len .Post.Highlights}}장</span>
+      </div>
+      <div class="highlights-grid">
+        {{range $idx, $hl := .Post.Highlights}}
+        <button type="button" class="highlight-card" data-lightbox-img="highlights/{{$hl}}" data-lightbox-alt="{{$.Post.Meta.Title}} 하이라이트 {{add $idx 1}}" aria-label="하이라이트 {{add $idx 1}} 확대 보기">
+          <img src="highlights/{{$hl}}" alt="{{$.Post.Meta.Title}} 하이라이트 {{add $idx 1}}" loading="lazy" />
+        </button>
+        {{end}}
+      </div>
+    </section>
+    {{end}}
   </div>
 </div>
 
@@ -122,6 +138,14 @@
       if (!img || !lightbox || !lightboxImg) return;
       lightboxImg.src = img.src;
       lightboxImg.alt = img.alt;
+      lightbox.setAttribute('aria-hidden', 'false');
+    });
+  });
+  document.querySelectorAll('[data-lightbox-img]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!lightbox || !lightboxImg) return;
+      lightboxImg.src = btn.dataset.lightboxImg;
+      lightboxImg.alt = btn.dataset.lightboxAlt || '';
       lightbox.setAttribute('aria-hidden', 'false');
     });
   });

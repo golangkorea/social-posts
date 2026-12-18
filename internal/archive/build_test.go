@@ -242,6 +242,38 @@ func TestDiscoverPostsRejectsDuplicateOrInvalidSlug(t *testing.T) {
 	})
 }
 
+func TestBuildCopiesAndRendersHighlights(t *testing.T) {
+	tmpRoot := t.TempDir()
+	writeTestSiteConfig(t, tmpRoot)
+	writeTestPost(t, tmpRoot, "2026-12-19", `{
+		"title": "하이라이트 테스트",
+		"summary": "요약",
+		"source_url": "https://go.dev/blog/llm-era"
+	}`)
+	hlDir := filepath.Join(tmpRoot, "2026-12-19", "highlights")
+	if err := os.MkdirAll(hlDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(hlDir, "01_excerpt.png"), []byte("pngdata"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	outDir := filepath.Join(t.TempDir(), "dist")
+	if err := Build(tmpRoot, filepath.Join(tmpRoot, "data", "site.json"), outDir, ""); err != nil {
+		t.Fatalf("Build failed: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(outDir, "posts", "2026-12-19", "highlights", "01_excerpt.png")); err != nil {
+		t.Fatalf("expected highlight file to be copied: %v", err)
+	}
+	postHTML, err := os.ReadFile(filepath.Join(outDir, "posts", "2026-12-19", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(postHTML), "highlights/01_excerpt.png") {
+		t.Fatalf("expected post HTML to reference highlight image, got:\n%s", string(postHTML))
+	}
+}
+
 func writeTestSiteConfig(t *testing.T, rootDir string) {
 	t.Helper()
 	dataDir := filepath.Join(rootDir, "data")

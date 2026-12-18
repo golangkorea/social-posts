@@ -49,3 +49,12 @@
 | 04 | `images/04_reading_ux.png` | 읽기 경험 — ⌘K 검색 · 다크 모드 · 전체 보기 · 용어집 | ![04_reading_ux](./images/04_reading_ux.png) |
 | 05 | `images/05_chapters.png` | 16개 핵심 장 — 관용적인 Go를 익히는 목차 구성 | ![05_chapters](./images/05_chapters.png) |
 | 06 | `images/06_outro.png` | 아웃트로 — 웹 문서 링크 & 기여 안내 | ![06_outro](./images/06_outro.png) |
+
+---
+
+## 원문 & 코드 하이라이트 (`highlights/`, Threads · X 타래 병행 첨부용)
+
+| 순서 | 파일 | 종류 | 내용 | 미리보기 |
+| :---: | :--- | :--- | :--- | :--- |
+| 01 | `highlights/01_code_loopvar_card.png` | 코드 하이라이트 카드 (`4:5`) | `concurrency.md` Go 1.22+ `for req := range queue` 루프 변수 스코프 반영 코드 | ![01_code_loopvar_card](./highlights/01_code_loopvar_card.png) |
+| 02 | `highlights/02_excerpt_concurrency_dark.png` | 원문 형광펜 클립 (다크) | `concurrency.md` 리뉴얼 원문 & Go 1.22 루프 변수 주석 발췌 | ![02_excerpt_concurrency_dark](./highlights/02_excerpt_concurrency_dark.png) |

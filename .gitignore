@@ -16,3 +16,6 @@ Thumbs.db
 # Build output
 dist/
 
+# External checkout
+.golang-news/
+

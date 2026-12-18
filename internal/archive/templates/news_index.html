@@ -1,0 +1,68 @@
+{{define "content"}}
+<section class="page-intro">
+  <h1>Golang News</h1>
+  <p>GDG Golang Korea 운영진이 매달 <a class="text-link" href="https://golangweekly.com/" target="_blank" rel="noopener noreferrer">Golang Weekly</a>와 <a class="text-link" href="https://go.dev/blog/" target="_blank" rel="noopener noreferrer">The Go Blog</a> 등의 핵심 Go 소식을 한국어로 큐레이션하는 월간 뉴스레터 아카이브입니다.</p>
+  {{if .Site.NewsRepoURL}}
+  <div class="action-row" style="margin-top: 18px;">
+    <a class="text-link" href="{{.Site.NewsRepoURL}}" target="_blank" rel="noopener noreferrer">golangkorea/golang-news 저장소 보기 ↗</a>
+  </div>
+  {{end}}
+</section>
+
+{{if .LatestNews}}
+<section class="news-featured-card" aria-label="최신 Golang News">
+  <div class="meta-line">
+    <span class="badge badge-accent">{{.LatestNews.SeasonBadge}}</span>
+    <time datetime="{{.LatestNews.Slug}}">{{.LatestNews.Slug}}</time>
+    <span>총 {{.LatestNews.ItemCount}}개 소식</span>
+    <span>{{len .LatestNews.Sections}}개 카테고리</span>
+  </div>
+  <h2><a href="{{.LatestNews.Slug}}/">{{.LatestNews.DisplayTitle}}</a></h2>
+  <p class="featured-summary">{{.LatestNews.Summary}}</p>
+  {{if .LatestNews.Sections}}
+  <div class="news-section-tags">
+    {{range .LatestNews.Sections}}
+    <span class="news-tag">{{.Title}} ({{.ItemCount}})</span>
+    {{end}}
+  </div>
+  {{end}}
+  <div class="action-row">
+    <a class="primary-btn" href="{{.LatestNews.Slug}}/">최신호 읽기 →</a>
+    {{if .LatestNews.GitHubURL}}
+    <a class="text-link" href="{{.LatestNews.GitHubURL}}" target="_blank" rel="noopener noreferrer">원문 Markdown 보기 ↗</a>
+    {{end}}
+  </div>
+</section>
+
+{{range .NewsGroups}}
+<section class="news-year-section" aria-labelledby="year-{{.Year}}">
+  <h2 id="year-{{.Year}}">{{.Label}}</h2>
+  <ul class="news-issue-list">
+    {{range .Issues}}
+    <li class="news-issue-row">
+      <time class="archive-date" datetime="{{.Slug}}">{{.Slug}}</time>
+      <div>
+        <a class="archive-title" href="{{.Slug}}/">{{.DisplayTitle}}</a>
+        <p class="archive-sub">{{.Summary}}</p>
+      </div>
+      <div class="news-issue-meta">
+        <span class="badge{{if eq .SeasonBadge "리부트호"}} badge-accent{{end}}">{{.SeasonBadge}}</span>
+        <span class="badge">{{.ItemCount}}개 소식</span>
+      </div>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+{{else}}
+<section class="news-featured-card" aria-label="Golang News 안내">
+  <h2>등록된 Golang News 이슈가 없습니다</h2>
+  <p class="featured-summary">로컬 <code>../golang-news/issues</code> 또는 <code>-news-dir</code> 경로를 연결하면 월간 큐레이션 이슈가 자동으로 표시됩니다.</p>
+  {{if .Site.NewsRepoURL}}
+  <div class="action-row">
+    <a class="primary-btn" href="{{.Site.NewsRepoURL}}" target="_blank" rel="noopener noreferrer">golang-news GitHub 보기 ↗</a>
+  </div>
+  {{end}}
+</section>
+{{end}}
+{{end}}

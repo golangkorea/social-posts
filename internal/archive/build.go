@@ -13,44 +13,81 @@ import (
 //go:embed templates/*.html
 var templateFS embed.FS
 
+// BuildOptions configures static archive generation.
+type BuildOptions struct {
+	RootDir    string
+	ConfigPath string
+	OutDir     string
+	BaseURL    string
+	NewsDir    string
+}
+
 type pageData struct {
-	Site        SiteConfig
-	PageTitle   string
-	Description string
-	Canonical   string
-	RootRel     string
-	BasePath    string
-	IsHome      bool
-	Latest      *Post
-	Posts       []Post
-	Post        *Post
+	Site         SiteConfig
+	PageTitle    string
+	Description  string
+	Canonical    string
+	RootRel      string
+	BasePath     string
+	IsHome       bool
+	ActiveNav    string
+	Latest       *Post
+	Posts        []Post
+	Post         *Post
+	NewsIssues   []NewsIssue
+	FeaturedNews []NewsIssue
+	NewsGroups   []NewsYearGroup
+	LatestNews   *NewsIssue
+	News         *NewsIssue
+	PrevNews     *NewsIssue
+	NextNews     *NewsIssue
 }
 
 // Build loads site configuration and posts from rootDir, then writes the static archive into outDir.
 func Build(rootDir, configPath, outDir, baseURLOverride string) error {
-	site, err := LoadSite(configPath)
+	return BuildWithOptions(BuildOptions{
+		RootDir:    rootDir,
+		ConfigPath: configPath,
+		OutDir:     outDir,
+		BaseURL:    baseURLOverride,
+	})
+}
+
+// BuildWithOptions loads site configuration, posts, and Golang News issues, then writes the static archive into opts.OutDir.
+func BuildWithOptions(opts BuildOptions) error {
+	site, err := LoadSite(opts.ConfigPath)
 	if err != nil {
 		return err
 	}
-	if baseURLOverride != "" {
-		if err := validateHTTPURL(baseURLOverride); err != nil {
+	if opts.BaseURL != "" {
+		if err := validateHTTPURL(opts.BaseURL); err != nil {
 			return fmt.Errorf("invalid base-url override: %w", err)
 		}
-		site.BaseURL = baseURLOverride
+		site.BaseURL = opts.BaseURL
 		if site.BaseURL[len(site.BaseURL)-1] != '/' {
 			site.BaseURL += "/"
 		}
 	}
 
-	posts, err := DiscoverPosts(rootDir)
+	posts, err := DiscoverPosts(opts.RootDir)
 	if err != nil {
 		return err
 	}
 
-	if err := os.RemoveAll(outDir); err != nil {
+	resolvedNewsDir, err := ResolveNewsDir(opts.RootDir, opts.NewsDir)
+	if err != nil {
+		return err
+	}
+	newsIssues, err := DiscoverNews(resolvedNewsDir, site.NewsRepoURL)
+	if err != nil {
+		return err
+	}
+	newsGroups := GroupNewsByYear(newsIssues)
+
+	if err := os.RemoveAll(opts.OutDir); err != nil {
 		return fmt.Errorf("clean output dir: %w", err)
 	}
-	if err := os.MkdirAll(outDir, 0o755); err != nil {
+	if err := os.MkdirAll(opts.OutDir, 0o755); err != nil {
 		return fmt.Errorf("create output dir: %w", err)
 	}
 
@@ -67,6 +104,14 @@ func Build(rootDir, configPath, outDir, baseURLOverride string) error {
 	if err != nil {
 		return fmt.Errorf("parse post template: %w", err)
 	}
+	newsIndexTmpl, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/news_index.html")
+	if err != nil {
+		return fmt.Errorf("parse news index template: %w", err)
+	}
+	newsIssueTmpl, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/news_issue.html")
+	if err != nil {
+		return fmt.Errorf("parse news issue template: %w", err)
+	}
 	notFoundTmpl, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/404.html")
 	if err != nil {
 		return fmt.Errorf("parse 404 template: %w", err)
@@ -76,25 +121,33 @@ func Build(rootDir, configPath, outDir, baseURLOverride string) error {
 	if len(posts) > 0 {
 		latest = &posts[0]
 	}
+	var latestNews *NewsIssue
+	if len(newsIssues) > 0 {
+		latestNews = &newsIssues[0]
+	}
+	featuredNews := newsIssues[:min(4, len(newsIssues))]
 
 	homeData := pageData{
-		Site:        site,
-		PageTitle:   site.Title,
-		Description: site.Description,
-		Canonical:   site.BaseURL,
-		RootRel:     "./",
-		BasePath:    site.BasePath(),
-		IsHome:      true,
-		Latest:      latest,
-		Posts:       posts,
+		Site:         site,
+		PageTitle:    site.Title,
+		Description:  site.Description,
+		Canonical:    site.BaseURL,
+		RootRel:      "./",
+		BasePath:     site.BasePath(),
+		IsHome:       true,
+		ActiveNav:    "home",
+		Latest:       latest,
+		Posts:        posts,
+		NewsIssues:   newsIssues,
+		FeaturedNews: featuredNews,
 	}
-	if err := renderToFile(homeTmpl, filepath.Join(outDir, "index.html"), homeData); err != nil {
+	if err := renderToFile(homeTmpl, filepath.Join(opts.OutDir, "index.html"), homeData); err != nil {
 		return err
 	}
 
 	for i := range posts {
 		p := posts[i]
-		postOutDir := filepath.Join(outDir, "posts", p.Meta.Slug)
+		postOutDir := filepath.Join(opts.OutDir, "posts", p.Meta.Slug)
 		if err := os.MkdirAll(filepath.Join(postOutDir, "images"), 0o755); err != nil {
 			return fmt.Errorf("create post dir %s: %w", p.Meta.Slug, err)
 		}
@@ -112,9 +165,60 @@ func Build(rootDir, configPath, outDir, baseURLOverride string) error {
 			Canonical:   site.BaseURL + "posts/" + p.Meta.Slug + "/",
 			RootRel:     "../../",
 			BasePath:    site.BasePath(),
+			ActiveNav:   "posts",
 			Post:        &p,
 		}
 		if err := renderToFile(postTmpl, filepath.Join(postOutDir, "index.html"), postData); err != nil {
+			return err
+		}
+	}
+
+	newsOutRoot := filepath.Join(opts.OutDir, "news")
+	if err := os.MkdirAll(newsOutRoot, 0o755); err != nil {
+		return fmt.Errorf("create news dir: %w", err)
+	}
+	newsIndexData := pageData{
+		Site:        site,
+		PageTitle:   "Golang News — " + site.Brand,
+		Description: "GDG Golang Korea 운영진이 매달 큐레이션하는 한국어 Go 언어 기술 소식 아카이브",
+		Canonical:   site.BaseURL + "news/",
+		RootRel:     "../",
+		BasePath:    site.BasePath(),
+		ActiveNav:   "news",
+		NewsIssues:  newsIssues,
+		NewsGroups:  newsGroups,
+		LatestNews:  latestNews,
+	}
+	if err := renderToFile(newsIndexTmpl, filepath.Join(newsOutRoot, "index.html"), newsIndexData); err != nil {
+		return err
+	}
+
+	for i := range newsIssues {
+		issue := newsIssues[i]
+		issueOutDir := filepath.Join(newsOutRoot, issue.Slug)
+		if err := os.MkdirAll(issueOutDir, 0o755); err != nil {
+			return fmt.Errorf("create news issue dir %s: %w", issue.Slug, err)
+		}
+		var prevNews, nextNews *NewsIssue
+		if i+1 < len(newsIssues) {
+			prevNews = &newsIssues[i+1]
+		}
+		if i-1 >= 0 {
+			nextNews = &newsIssues[i-1]
+		}
+		issueData := pageData{
+			Site:        site,
+			PageTitle:   fmt.Sprintf("%s — %s", issue.DisplayTitle, site.Brand),
+			Description: issue.Summary,
+			Canonical:   site.BaseURL + "news/" + issue.Slug + "/",
+			RootRel:     "../../",
+			BasePath:    site.BasePath(),
+			ActiveNav:   "news",
+			News:        &issue,
+			PrevNews:    prevNews,
+			NextNews:    nextNews,
+		}
+		if err := renderToFile(newsIssueTmpl, filepath.Join(issueOutDir, "index.html"), issueData); err != nil {
 			return err
 		}
 	}
@@ -127,15 +231,15 @@ func Build(rootDir, configPath, outDir, baseURLOverride string) error {
 		RootRel:     site.BasePath(),
 		BasePath:    site.BasePath(),
 	}
-	if err := renderToFile(notFoundTmpl, filepath.Join(outDir, "404.html"), notFoundData); err != nil {
+	if err := renderToFile(notFoundTmpl, filepath.Join(opts.OutDir, "404.html"), notFoundData); err != nil {
 		return err
 	}
 
-	if err := os.WriteFile(filepath.Join(outDir, ".nojekyll"), []byte(""), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(opts.OutDir, ".nojekyll"), []byte(""), 0o644); err != nil {
 		return fmt.Errorf("write .nojekyll: %w", err)
 	}
 	robots := fmt.Sprintf("User-agent: *\nAllow: /\n\nSitemap: %s\n", site.BaseURL)
-	if err := os.WriteFile(filepath.Join(outDir, "robots.txt"), []byte(robots), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(opts.OutDir, "robots.txt"), []byte(robots), 0o644); err != nil {
 		return fmt.Errorf("write robots.txt: %w", err)
 	}
 	return nil

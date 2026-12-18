@@ -3,6 +3,9 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: ["main"]
+  # Sync newly published issues from golangkorea/golang-news once a day (11:00 KST)
+  schedule:
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,6 +24,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Checkout golang-news
+        uses: actions/checkout@v4
+        with:
+          repository: golangkorea/golang-news
+          path: .golang-news
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
@@ -31,7 +40,7 @@ jobs:
         run: go test -v ./...
 
       - name: Build static site
-        run: go run . -out dist
+        run: go run . -out dist -news-dir .golang-news/issues
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

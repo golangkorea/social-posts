@@ -2,9 +2,10 @@
   "title": "GDG Golang Korea 아카이브",
   "brand": "GDG Golang Korea",
   "handle": "@golangkorea",
-  "description": "한국 Go 언어 개발자 커뮤니티의 공식 기술 블로그 큐레이션, 카드뉴스, 소셜 채널 아카이브",
+  "description": "한국 Go 언어 개발자 커뮤니티의 공식 기술 블로그 큐레이션, 월간 Golang News, 카드뉴스 및 소셜 채널 아카이브",
   "base_url": "https://golangkorea.github.io/social-posts/",
   "repo_url": "https://github.com/golangkorea/social-posts",
+  "news_repo_url": "https://github.com/golangkorea/golang-news",
   "social_hub_url": "https://golangkorea.github.io/social/",
   "footer_groups": [
     {

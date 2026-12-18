@@ -28,6 +28,7 @@ type SiteConfig struct {
 	Description  string        `json:"description"`
 	BaseURL      string        `json:"base_url"`
 	RepoURL      string        `json:"repo_url"`
+	NewsRepoURL  string        `json:"news_repo_url,omitempty"`
 	SocialHubURL string        `json:"social_hub_url"`
 	FooterGroups []FooterGroup `json:"footer_groups"`
 }
@@ -111,6 +112,13 @@ func validateSite(cfg *SiteConfig) error {
 		if err := validateHTTPURL(u.val); err != nil {
 			return fmt.Errorf("invalid site %s: %w", u.name, err)
 		}
+	}
+	cfg.NewsRepoURL = strings.TrimSpace(cfg.NewsRepoURL)
+	if cfg.NewsRepoURL != "" {
+		if err := validateHTTPURL(cfg.NewsRepoURL); err != nil {
+			return fmt.Errorf("invalid site news_repo_url: %w", err)
+		}
+		cfg.NewsRepoURL = strings.TrimRight(cfg.NewsRepoURL, "/")
 	}
 	if !strings.HasSuffix(cfg.BaseURL, "/") {
 		cfg.BaseURL += "/"

@@ -16,10 +16,17 @@ func main() {
 	configPath := flag.String("config", filepath.Join("data", "site.json"), "Site configuration JSON path")
 	outDir := flag.String("out", "dist", "Static output directory")
 	baseURL := flag.String("base-url", "", "Optional override for site base_url")
+	newsDir := flag.String("news-dir", "", "Optional golang-news issues directory (auto-detects .golang-news/issues or ../golang-news/issues)")
 	serveAddr := flag.String("serve", "", "Optional HTTP listen address (e.g. :8080) to preview built site")
 	flag.Parse()
 
-	if err := archive.Build(*rootDir, *configPath, *outDir, *baseURL); err != nil {
+	if err := archive.BuildWithOptions(archive.BuildOptions{
+		RootDir:    *rootDir,
+		ConfigPath: *configPath,
+		OutDir:     *outDir,
+		BaseURL:    *baseURL,
+		NewsDir:    *newsDir,
+	}); err != nil {
 		log.Fatalf("build failed: %v", err)
 	}
 	fmt.Printf("Built static archive into %s\n", *outDir)

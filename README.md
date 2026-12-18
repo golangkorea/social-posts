@@ -25,10 +25,11 @@ GDG Golang Korea 공식 소셜 미디어 포스팅 텍스트, 카드뉴스 이�
 
 ## Go 정적 블로그 / 아카이브 사이트
 
-`main.go`와 `internal/archive/` 패키지가 외부 의존성 없는 **순수 Go 1.27 표준 라이브러리**만으로 각 날짜 폴더(`YYYY-MM-DD/post.json`, `README.md`, `images/`, 채널 `.md`)와 전역 푸터 설정(`data/site.json`)을 읽어 `dist/`에 정적 사이트를 생성합니다.
+`main.go`와 `internal/archive/` 패키지가 외부 의존성 없는 **순수 Go 1.27 표준 라이브러리**만으로 각 날짜 폴더(`YYYY-MM-DD/post.json`, `README.md`, `images/`, 채널 `.md`), 전역 푸터 설정(`data/site.json`), 그리고 [golangkorea/golang-news](https://github.com/golangkorea/golang-news)의 월간 큐레이션 이슈(`issues/YYYY-MM.md`)를 읽어 `dist/`에 정적 사이트를 생성합니다.
 
-- **홈 (`/`)**: 최신 포스트 하이라이트, 카드뉴스 표지 미리보기, 글별 소셜 링크, 전체 아카이브 목록, GDG Golang Korea 전체 소셜 푸터
-- **포스트 상세 (`/posts/YYYY-MM-DD/`)**: 글별 소셜 채널 링크, 카드뉴스 인터랙티브 캐러셀/확대 보기, 핵심 요약 본문
+- **홈 (`/`)**: 최신 포스트 하이라이트, 카드뉴스 표지 미리보기, 글별 소셜 링크, 전체 아카이브 목록, 최신 Golang News 월간 큐레이션, GDG Golang Korea 전체 소셜 푸터
+- **포스트 상세 (`/posts/YYYY-MM-DD/` 또는 `/posts/YYYY-MM-DD-<slug>/`)**: 글별 소셜 채널 링크, 카드뉴스 인터랙티브 캐러셀/확대 보기, 핵심 요약 본문
+- **Golang News 아카이브 (`/news/`, `/news/YYYY-MM/`)**: `golang-news` 원본을 그대로 유지한 채 빌드 시 연도/시즌별 목록과 카테고리 목차·이슈 상세 페이지를 자동 생성
 
 ### 로컬 테스트 및 미리보기
 
@@ -36,14 +37,17 @@ GDG Golang Korea 공식 소셜 미디어 포스팅 텍스트, 카드뉴스 이�
 # 단위 테스트 실행
 go test -race -v ./...
 
-# 정적 사이트 빌드 (dist/)
+# 정적 사이트 빌드 (dist/) - .golang-news/issues 또는 ../golang-news/issues 자동 탐색
 go run . -out dist
+
+# golang-news 경로를 직접 지정해 빌드
+go run . -out dist -news-dir ../golang-news/issues
 
 # 빌드 후 로컬 HTTP 미리보기 서버 실행
 go run . -out dist -serve :8080
 ```
 
-`main` 브랜치에 푸시하면 [.github/workflows/deploy.yml](./.github/workflows/deploy.yml)가 테스트(`go test -v ./...`)와 정적 빌드(`go run . -out dist`)를 거쳐 GitHub Pages에 자동 배포합니다.
+`main` 브랜치에 푸시하거나 매일 정기 스케줄(`cron: '0 2 * * *'`)이 실행되면 [.github/workflows/deploy.yml](./.github/workflows/deploy.yml)가 `golangkorea/golang-news`를 `.golang-news/`로 체크아웃한 뒤 테스트(`go test -v ./...`)와 정적 빌드(`go run . -out dist -news-dir .golang-news/issues`)를 거쳐 GitHub Pages에 자동 배포합니다.
 
 ---
 

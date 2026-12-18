@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-19",
+  "slug": "2026-12-19-golang-spec-renewal",
+  "title": "Go 언어 명세(golang-spec) 한국어판 Go 1.27 전면 리뉴얼",
+  "summary": "공식 Go 프로그래밍 언어 명세(go.dev/ref/spec) 한국어판이 Go 1.9에서 Go 1.27 기준으로 전면 업데이트되었습니다. 19개 장·127개 전체 섹션 완역, 외부 의존성 0개 순수 Go 한·영 대조 정적 웹 뷰어, 표준 용어집과 자동 무결성 검증 체계를 정리합니다.",
+  "source_title": "Go 프로그래밍 언어 명세 (한국어판 · Go 1.27)",
+  "source_author": "GDG Golang Korea",
+  "source_date": "2026-12-18",
+  "source_url": "https://github.com/golangkorea/golang-spec",
+  "art_direction": "Architectural Blueprint / Drafting",
+  "social_links": [
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/golang.korea/",
+      "published": false
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@golang.korea?hl=ko",
+      "published": false
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com/GolangKorea",
+      "published": false
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/gdggo",
+      "published": false
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+      "published": false
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-19",
+  "slug": "2026-12-19-golang-news-2026-12",
+  "title": "Golang News 2026년 12월호: Go 1.28 RC1부터 Laravel Go·PG Proxy까지",
+  "summary": "6년 만에 돌아온 Golang News 2026년 12월 리부트호의 핵심 소식을 정리합니다. Go 1.27.5·1.26.12 PQC 보안 패치와 Go 1.28 RC1 미리보기, Laravel Go·PG Proxy·Crush 1.0 등 신규 프로젝트와 실전 포스트모템을 한눈에 살펴봅니다.",
+  "source_title": "Golang News 2026-12 (리부트호 · Season 2)",
+  "source_author": "GDG Golang Korea",
+  "source_date": "2026-12-18",
+  "source_url": "https://github.com/golangkorea/golang-news/blob/master/issues/2026-12.md",
+  "art_direction": "Swiss Typographic Minimal",
+  "social_links": [
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/golang.korea/",
+      "published": false
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@golang.korea?hl=ko",
+      "published": false
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com/GolangKorea",
+      "published": false
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/gdggo",
+      "published": false
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+      "published": false
+    }
+  ]
+}

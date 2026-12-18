@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-19",
+  "slug": "2026-12-19-effective-go-renewal",
+  "title": "Effective Go 한국어판 전면 리뉴얼: Go 1.26 최신화 & 신규 웹 뷰어 오픈",
+  "summary": "Go 관용구의 바이블 Effective Go 한국어판이 Go 1.26 기준으로 19개 전체 문서를 최신화하고, 레거시 GitBook 대신 Go로 직접 구축한 신규 GitHub Pages 정적 문서 웹 뷰어(⌘K 검색, 다크 모드, 전체 보기, 용어집)로 전면 리뉴얼되었습니다.",
+  "source_title": "효과적인 Go 프로그래밍 (Effective Go 한국어판)",
+  "source_author": "GDG Golang Korea",
+  "source_date": "2026-12-18",
+  "source_url": "https://github.com/golangkorea/effective-go",
+  "art_direction": "Editorial Print / Monograph",
+  "social_links": [
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/golang.korea/",
+      "published": false
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@golang.korea?hl=ko",
+      "published": false
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com/GolangKorea",
+      "published": false
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/gdggo",
+      "published": false
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+      "published": false
+    }
+  ]
+}

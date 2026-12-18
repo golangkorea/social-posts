@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-19",
+  "slug": "2026-12-19-golang-news-reboot",
+  "title": "Golang News 정기 발행 재개: 매달 1일 찾아오는 한국어 Go 월간 큐레이션",
+  "summary": "2020년 10월호 이후 잠시 쉬어가던 GDG Golang Korea의 월간 Go 기술 큐레이션 Golang News가 리부트합니다. 매달 1일 발행 일정, 4개 핵심 섹션, 웹 아카이브 및 소셜 카드뉴스 연계, 구독과 소식 제보 방법을 안내합니다.",
+  "source_title": "Golang News — GDG Golang Korea 월간 Go 큐레이션",
+  "source_author": "GDG Golang Korea",
+  "source_date": "2026-12-18",
+  "source_url": "https://github.com/golangkorea/golang-news",
+  "art_direction": "Warm Studio Craft",
+  "social_links": [
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/golang.korea/",
+      "published": false
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@golang.korea?hl=ko",
+      "published": false
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com/GolangKorea",
+      "published": false
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/gdggo",
+      "published": false
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+      "published": false
+    }
+  ]
+}

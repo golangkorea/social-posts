@@ -44,6 +44,8 @@ type pageData struct {
 	News         *NewsIssue
 	PrevNews     *NewsIssue
 	NextNews     *NewsIssue
+	WeeklyCount  int
+	MonthlyCount int
 }
 
 // Build loads site configuration and posts from rootDir, then writes the static archive into outDir.
@@ -86,6 +88,14 @@ func BuildWithOptions(opts BuildOptions) error {
 		return err
 	}
 	newsGroups := GroupNewsByYear(newsIssues)
+	var weeklyCount, monthlyCount int
+	for _, issue := range newsIssues {
+		if issue.Kind == "weekly" {
+			weeklyCount++
+		} else {
+			monthlyCount++
+		}
+	}
 
 	if err := os.RemoveAll(opts.OutDir); err != nil {
 		return fmt.Errorf("clean output dir: %w", err)
@@ -181,16 +191,18 @@ func BuildWithOptions(opts BuildOptions) error {
 		return fmt.Errorf("create news dir: %w", err)
 	}
 	newsIndexData := pageData{
-		Site:        site,
-		PageTitle:   "Golang News — " + site.Brand,
-		Description: "GDG Golang Korea 운영진이 매달 큐레이션하는 한국어 Go 언어 기술 소식 아카이브",
-		Canonical:   site.BaseURL + "news/",
-		RootRel:     "../",
-		BasePath:    site.BasePath(),
-		ActiveNav:   "news",
-		NewsIssues:  newsIssues,
-		NewsGroups:  newsGroups,
-		LatestNews:  latestNews,
+		Site:         site,
+		PageTitle:    "Golang News — " + site.Brand,
+		Description:  "GDG Golang Korea 운영진이 주간·월간으로 큐레이션하는 한국어 Go 언어 기술 소식 아카이브",
+		Canonical:    site.BaseURL + "news/",
+		RootRel:      "../",
+		BasePath:     site.BasePath(),
+		ActiveNav:    "news",
+		NewsIssues:   newsIssues,
+		NewsGroups:   newsGroups,
+		LatestNews:   latestNews,
+		WeeklyCount:  weeklyCount,
+		MonthlyCount: monthlyCount,
 	}
 	if err := renderToFile(newsIndexTmpl, filepath.Join(newsOutRoot, "index.html"), newsIndexData); err != nil {
 		return err

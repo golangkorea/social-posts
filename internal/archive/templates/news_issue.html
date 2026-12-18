@@ -4,7 +4,8 @@
 <header class="post-header">
   <h1>{{.News.DisplayTitle}}</h1>
   <div class="meta-line">
-    <span class="badge{{if eq .News.SeasonBadge "리부트호"}} badge-accent{{end}}">{{.News.SeasonBadge}}</span>
+    <span class="badge{{if eq .News.Kind "weekly"}} badge-weekly{{end}}">{{.News.KindLabel}}</span>
+    {{if .News.IssueRef}}<span class="badge badge-accent">{{.News.IssueRef}}</span>{{else if .News.SeasonBadge}}<span class="badge{{if eq .News.SeasonBadge "리부트호"}} badge-accent{{end}}">{{.News.SeasonBadge}}</span>{{end}}
     <time datetime="{{.News.Slug}}">{{.News.Slug}}</time>
     <span>총 {{.News.ItemCount}}개 소식</span>
     <span>{{len .News.Sections}}개 카테고리</span>

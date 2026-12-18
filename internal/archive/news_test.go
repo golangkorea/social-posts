@@ -225,7 +225,7 @@ func TestBuildWithNewsGeneratesNewsPages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`href="./news/"`, `href="news/2026-12/"`, "Golang News 월간 큐레이션"} {
+	for _, want := range []string{`href="./news/"`, `href="news/2026-12/"`, "Golang News 주간 · 월간 큐레이션"} {
 		if !strings.Contains(string(homeHTML), want) {
 			t.Fatalf("home index.html missing %q", want)
 		}
@@ -258,5 +258,132 @@ func TestBuildWithNewsGeneratesNewsPages(t *testing.T) {
 	})
 	if err == nil {
 		t.Fatal("expected BuildWithOptions to fail when explicit NewsDir does not exist")
+	}
+}
+
+func TestDiscoverWeeklyAndMonthlyNews(t *testing.T) {
+	newsRoot := t.TempDir()
+	issuesDir := filepath.Join(newsRoot, "issues")
+	weeklyDir := filepath.Join(newsRoot, "weekly")
+	if err := os.MkdirAll(issuesDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(weeklyDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	write := func(dir, name, content string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	write(weeklyDir, "TEMPLATE.md", "# YYYY-MM-DD (Golang Weekly #NNN)\n")
+	write(weeklyDir, "2026-12-18.md", "# 2026-12-18 (Golang Weekly #629)\n\n> 주간호 안내\n\n## 이번 주 Go 새소식\n\n### [Go 1.28 RC1](https://go.dev/doc/go1.28)\n\n요약입니다.\n")
+	write(weeklyDir, "2026-11-28.md", "# 2026-11-28 (Golang Weekly #626)\n\n## 이번 주 Go 새소식\n\n### [이전 주간 소식](https://go.dev/blog/prev)\n\n요약입니다.\n")
+	write(issuesDir, "2026-12.md", "# 2026-12\n\n## Go 새소식\n\n### [월간 소식](https://go.dev/blog/monthly)\n\n요약입니다.\n")
+	write(issuesDir, "2020-05.md", "# 2020-05\n\n## Go 릴리스 관련\n\n### [2020 소식](https://go.dev/blog/2020)\n\n요약입니다.\n")
+
+	got, err := DiscoverNews(newsRoot, "https://github.com/golangkorea/golang-news")
+	if err != nil {
+		t.Fatalf("DiscoverNews(repo root) failed: %v", err)
+	}
+	if len(got) != 4 {
+		t.Fatalf("expected 4 issues (TEMPLATE.md ignored), got %d", len(got))
+	}
+
+	wantOrder := []string{"2026-12-18", "2026-12", "2026-11-28", "2020-05"}
+	for i, wantSlug := range wantOrder {
+		if got[i].Slug != wantSlug {
+			t.Fatalf("issue[%d].Slug = %q, want %q", i, got[i].Slug, wantSlug)
+		}
+	}
+
+	w := got[0]
+	if w.Kind != "weekly" || w.KindLabel != "주간" {
+		t.Fatalf("unexpected weekly kind: %q / %q", w.Kind, w.KindLabel)
+	}
+	if w.IssueRef != "Golang Weekly #629" {
+		t.Fatalf("unexpected IssueRef: %q", w.IssueRef)
+	}
+	if w.DisplayTitle != "Golang News 주간호 · 2026년 12월 18일" {
+		t.Fatalf("unexpected DisplayTitle: %q", w.DisplayTitle)
+	}
+	if w.SourceFile != "weekly/2026-12-18.md" {
+		t.Fatalf("unexpected SourceFile: %q", w.SourceFile)
+	}
+	if w.GitHubURL != "https://github.com/golangkorea/golang-news/blob/master/weekly/2026-12-18.md" {
+		t.Fatalf("unexpected GitHubURL: %q", w.GitHubURL)
+	}
+
+	// Passing issues/ directly should also discover sibling weekly/.
+	gotFromIssues, err := DiscoverNews(issuesDir, "https://github.com/golangkorea/golang-news")
+	if err != nil {
+		t.Fatalf("DiscoverNews(issuesDir) failed: %v", err)
+	}
+	if len(gotFromIssues) != 4 {
+		t.Fatalf("expected 4 issues from issuesDir+sibling weekly, got %d", len(gotFromIssues))
+	}
+}
+
+func TestBuildWithWeeklyAndMonthlyNewsPages(t *testing.T) {
+	tmpRoot := t.TempDir()
+	writeTestSiteConfig(t, tmpRoot)
+	writeTestPost(t, tmpRoot, "2026-12-15", `{
+		"title": "테스트 포스트",
+		"summary": "테스트 요약",
+		"source_url": "https://go.dev/blog/llm-era"
+	}`)
+
+	newsRoot := filepath.Join(tmpRoot, ".golang-news")
+	if err := os.MkdirAll(filepath.Join(newsRoot, "issues"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(newsRoot, "weekly"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(newsRoot, "issues", "2026-12.md"), []byte("# 2026-12\n\n## Go 새소식\n\n### [월간 소식](https://go.dev/blog/m)\n\n내용\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(newsRoot, "weekly", "2026-12-18.md"), []byte("# 2026-12-18 (Golang Weekly #629)\n\n## 이번 주 Go 새소식\n\n### [주간 소식](https://go.dev/blog/w)\n\n내용\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	outDir := filepath.Join(t.TempDir(), "dist")
+	if err := Build(tmpRoot, filepath.Join(tmpRoot, "data", "site.json"), outDir, ""); err != nil {
+		t.Fatalf("Build auto-detecting .golang-news failed: %v", err)
+	}
+
+	newsIndexHTML, err := os.ReadFile(filepath.Join(outDir, "news", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"전체 (2)",
+		"주간 (1)",
+		"월간 (1)",
+		`data-kind="weekly"`,
+		`data-kind="monthly"`,
+		`href="2026-12-18/"`,
+		"Golang Weekly #629",
+	} {
+		if !strings.Contains(string(newsIndexHTML), want) {
+			t.Fatalf("news/index.html missing %q", want)
+		}
+	}
+
+	weeklyHTML, err := os.ReadFile(filepath.Join(outDir, "news", "2026-12-18", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"Golang News 주간호 · 2026년 12월 18일",
+		"Golang Weekly #629",
+		`href="../2026-12/"`,
+	} {
+		if !strings.Contains(string(weeklyHTML), want) {
+			t.Fatalf("news/2026-12-18/index.html missing %q", want)
+		}
 	}
 }

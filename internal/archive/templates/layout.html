@@ -806,6 +806,46 @@
       color: var(--accent);
     }
 
+    .badge-weekly {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .filter-tabs {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .filter-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-tab[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .news-issue-row[hidden],
+    .news-year-section[hidden] {
+      display: none;
+    }
+
     .news-featured-card {
       margin-top: 36px;
       padding: 28px 30px;

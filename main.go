@@ -16,7 +16,7 @@ func main() {
 	configPath := flag.String("config", filepath.Join("data", "site.json"), "Site configuration JSON path")
 	outDir := flag.String("out", "dist", "Static output directory")
 	baseURL := flag.String("base-url", "", "Optional override for site base_url")
-	newsDir := flag.String("news-dir", "", "Optional golang-news issues directory (auto-detects .golang-news/issues or ../golang-news/issues)")
+	newsDir := flag.String("news-dir", "", "Optional golang-news repository or issues directory (auto-detects .golang-news or ../golang-news)")
 	serveAddr := flag.String("serve", "", "Optional HTTP listen address (e.g. :8080) to preview built site")
 	flag.Parse()
 

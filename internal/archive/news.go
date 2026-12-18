@@ -14,8 +14,10 @@ import (
 )
 
 var (
-	newsFilePattern = regexp.MustCompile(`^(\d{4})-(\d{2})\.md$`)
-	mdLinkTitleRe   = regexp.MustCompile(`\[([^\]]+)\]\((https?://[^)\s]+)\)`)
+	newsFilePattern   = regexp.MustCompile(`^(\d{4})-(\d{2})\.md$`)
+	weeklyFilePattern = regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})\.md$`)
+	h1IssueRefPattern = regexp.MustCompile(`^#\s+\S+\s+\(([^)]+)\)\s*$`)
+	mdLinkTitleRe     = regexp.MustCompile(`\[([^\]]+)\]\((https?://[^)\s]+)\)`)
 )
 
 // NewsSection represents a category heading (##) inside a Golang News issue.
@@ -25,11 +27,16 @@ type NewsSection struct {
 	ItemCount int
 }
 
-// NewsIssue represents one parsed monthly Golang News markdown issue.
+// NewsIssue represents one parsed weekly or monthly Golang News markdown issue.
 type NewsIssue struct {
+	Kind         string // "weekly" or "monthly"
+	KindLabel    string // "주간" or "월간"
 	Slug         string
+	SortKey      string
 	Year         string
 	Month        string
+	Day          string
+	IssueRef     string
 	DisplayTitle string
 	ShortMonth   string
 	SeasonBadge  string
@@ -44,16 +51,16 @@ type NewsIssue struct {
 	GitHubURL    string
 }
 
-// NewsYearGroup groups monthly issues under a calendar year and season label.
+// NewsYearGroup groups monthly and weekly issues under a calendar year and season label.
 type NewsYearGroup struct {
 	Year   string
 	Label  string
 	Issues []NewsIssue
 }
 
-// ResolveNewsDir resolves the golang-news issues directory.
+// ResolveNewsDir resolves the golang-news root or issues directory.
 // When explicitNewsDir is non-empty, it must exist and be a directory.
-// Otherwise it probes .golang-news/issues and ../golang-news/issues relative to rootDir.
+// Otherwise it probes .golang-news, ../golang-news, .golang-news/issues, and ../golang-news/issues relative to rootDir.
 func ResolveNewsDir(rootDir, explicitNewsDir string) (string, error) {
 	if strings.TrimSpace(explicitNewsDir) != "" {
 		info, err := os.Stat(explicitNewsDir)
@@ -66,53 +73,123 @@ func ResolveNewsDir(rootDir, explicitNewsDir string) (string, error) {
 		return explicitNewsDir, nil
 	}
 
-	candidates := []string{
+	repoRoots := []string{
+		filepath.Join(rootDir, ".golang-news"),
+		filepath.Join(rootDir, "..", "golang-news"),
+	}
+	for _, repoRoot := range repoRoots {
+		if hasDir(filepath.Join(repoRoot, "issues")) || hasDir(filepath.Join(repoRoot, "weekly")) {
+			return repoRoot, nil
+		}
+	}
+
+	fallbackIssueDirs := []string{
 		filepath.Join(rootDir, ".golang-news", "issues"),
 		filepath.Join(rootDir, "..", "golang-news", "issues"),
 	}
-	for _, candidate := range candidates {
-		info, err := os.Stat(candidate)
-		if err == nil && info.IsDir() {
+	for _, candidate := range fallbackIssueDirs {
+		if hasDir(candidate) {
 			return candidate, nil
 		}
 	}
 	return "", nil
 }
 
-// DiscoverNews reads YYYY-MM.md files from newsDir and returns parsed issues sorted newest first.
+func hasDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
+type newsScanTarget struct {
+	dir          string
+	sourcePrefix string
+}
+
+// DiscoverNews reads monthly (YYYY-MM.md) and weekly (YYYY-MM-DD.md) files from newsDir
+// (supporting either a golang-news repo root with issues/ and weekly/ subdirs, or a direct directory)
+// and returns parsed issues sorted newest first.
 func DiscoverNews(newsDir, newsRepoURL string) ([]NewsIssue, error) {
 	if strings.TrimSpace(newsDir) == "" {
 		return nil, nil
 	}
-	entries, err := os.ReadDir(newsDir)
-	if err != nil {
-		return nil, fmt.Errorf("read news dir %s: %w", newsDir, err)
+
+	var targets []newsScanTarget
+	issuesSub := filepath.Join(newsDir, "issues")
+	weeklySub := filepath.Join(newsDir, "weekly")
+	if hasDir(issuesSub) || hasDir(weeklySub) {
+		if hasDir(issuesSub) {
+			targets = append(targets, newsScanTarget{dir: issuesSub, sourcePrefix: "issues/"})
+		}
+		if hasDir(weeklySub) {
+			targets = append(targets, newsScanTarget{dir: weeklySub, sourcePrefix: "weekly/"})
+		}
+	} else {
+		defaultPrefix := "issues/"
+		if filepath.Base(newsDir) == "weekly" {
+			defaultPrefix = "weekly/"
+		}
+		targets = append(targets, newsScanTarget{dir: newsDir, sourcePrefix: defaultPrefix})
+		if filepath.Base(newsDir) == "issues" {
+			siblingWeekly := filepath.Join(filepath.Dir(newsDir), "weekly")
+			if hasDir(siblingWeekly) {
+				targets = append(targets, newsScanTarget{dir: siblingWeekly, sourcePrefix: "weekly/"})
+			}
+		}
 	}
 
 	var issues []NewsIssue
-	for _, entry := range entries {
-		if entry.IsDir() {
-			continue
-		}
-		m := newsFilePattern.FindStringSubmatch(entry.Name())
-		if len(m) != 3 {
-			continue
-		}
-		raw, err := os.ReadFile(filepath.Join(newsDir, entry.Name()))
+	seenSlugs := make(map[string]string)
+
+	for _, target := range targets {
+		entries, err := os.ReadDir(target.dir)
 		if err != nil {
-			return nil, fmt.Errorf("read news issue %s: %w", entry.Name(), err)
+			return nil, fmt.Errorf("read news dir %s: %w", target.dir, err)
 		}
-		issue, err := parseNewsIssue(entry.Name(), m[1], m[2], string(raw), newsRepoURL)
-		if err != nil {
-			return nil, fmt.Errorf("parse news issue %s: %w", entry.Name(), err)
+		for _, entry := range entries {
+			if entry.IsDir() {
+				continue
+			}
+			kind, year, month, day, matched := matchNewsFilename(entry.Name())
+			if !matched {
+				continue
+			}
+			raw, err := os.ReadFile(filepath.Join(target.dir, entry.Name()))
+			if err != nil {
+				return nil, fmt.Errorf("read news issue %s: %w", entry.Name(), err)
+			}
+			prefix := target.sourcePrefix
+			if kind == "weekly" && prefix == "issues/" && !hasDir(weeklySub) && filepath.Base(target.dir) != "issues" {
+				prefix = "weekly/"
+			}
+			issue, err := parseNewsIssue(entry.Name(), prefix, kind, year, month, day, string(raw), newsRepoURL)
+			if err != nil {
+				return nil, fmt.Errorf("parse news issue %s: %w", entry.Name(), err)
+			}
+			if prev, dup := seenSlugs[issue.Slug]; dup {
+				return nil, fmt.Errorf("duplicate news slug %q (%s and %s)", issue.Slug, prev, issue.SourceFile)
+			}
+			seenSlugs[issue.Slug] = issue.SourceFile
+			issues = append(issues, issue)
 		}
-		issues = append(issues, issue)
 	}
 
 	slices.SortFunc(issues, func(a, b NewsIssue) int {
-		return cmp.Compare(b.Slug, a.Slug)
+		return cmp.Or(
+			cmp.Compare(b.SortKey, a.SortKey),
+			cmp.Compare(b.Slug, a.Slug),
+		)
 	})
 	return issues, nil
+}
+
+func matchNewsFilename(name string) (kind, year, month, day string, ok bool) {
+	if m := weeklyFilePattern.FindStringSubmatch(name); len(m) == 4 {
+		return "weekly", m[1], m[2], m[3], true
+	}
+	if m := newsFilePattern.FindStringSubmatch(name); len(m) == 3 {
+		return "monthly", m[1], m[2], "", true
+	}
+	return "", "", "", "", false
 }
 
 // GroupNewsByYear groups sorted news issues by year while preserving descending year order.
@@ -134,21 +211,37 @@ func GroupNewsByYear(issues []NewsIssue) []NewsYearGroup {
 	return groups
 }
 
-func parseNewsIssue(filename, year, month, raw, newsRepoURL string) (NewsIssue, error) {
-	slug := year + "-" + month
+func parseNewsIssue(filename, sourcePrefix, kind, year, month, day, raw, newsRepoURL string) (NewsIssue, error) {
 	monthNum, err := strconv.Atoi(month)
 	if err != nil || monthNum < 1 || monthNum > 12 {
 		return NewsIssue{}, errors.New("invalid month in filename")
 	}
 
+	slug := year + "-" + month
+	sortKey := slug + "-00"
+	var dayNum int
+	if kind == "weekly" {
+		dayNum, err = strconv.Atoi(day)
+		if err != nil || dayNum < 1 || dayNum > 31 {
+			return NewsIssue{}, errors.New("invalid day in filename")
+		}
+		slug = year + "-" + month + "-" + day
+		sortKey = slug
+	}
+
 	lines := strings.Split(strings.ReplaceAll(raw, "\r\n", "\n"), "\n")
 
-	// Skip leading H1 (# YYYY-MM)
+	// Skip leading H1 (# YYYY-MM or # YYYY-MM-DD (Golang Weekly #NNN))
 	idx := 0
 	for idx < len(lines) && strings.TrimSpace(lines[idx]) == "" {
 		idx++
 	}
+	var issueRef string
 	if idx < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[idx]), "# ") {
+		h1 := strings.TrimSpace(lines[idx])
+		if m := h1IssueRefPattern.FindStringSubmatch(h1); len(m) == 2 {
+			issueRef = strings.TrimSpace(m[1])
+		}
 		idx++
 	}
 
@@ -256,27 +349,40 @@ func parseNewsIssue(filename, year, month, raw, newsRepoURL string) (NewsIssue, 
 	}
 
 	leadText := strings.TrimSpace(strings.Join(leadLines, "\n"))
-	seasonBadge := "Season 1"
-	if strings.Contains(leadText, "리부트호") || slug == "2026-12" {
-		seasonBadge = "리부트호"
-	} else if year >= "2026" {
-		seasonBadge = "Season 2"
+	kindLabel := "월간"
+	var seasonBadge, shortMonth, displayTitle string
+	if kind == "weekly" {
+		kindLabel = "주간"
+		shortMonth = fmt.Sprintf("%s년 %d월 %d일", year, monthNum, dayNum)
+		displayTitle = fmt.Sprintf("Golang News 주간호 · %s", shortMonth)
+	} else {
+		seasonBadge = "Season 1"
+		if strings.Contains(leadText, "리부트호") || slug == "2026-12" {
+			seasonBadge = "리부트호"
+		} else if year >= "2026" {
+			seasonBadge = "Season 2"
+		}
+		shortMonth = fmt.Sprintf("%s년 %d월", year, monthNum)
+		displayTitle = fmt.Sprintf("Golang News %s호", shortMonth)
 	}
 
-	shortMonth := fmt.Sprintf("%s년 %d월", year, monthNum)
-	displayTitle := fmt.Sprintf("Golang News %s호", shortMonth)
-
+	sourceFile := sourcePrefix + filename
 	var githubURL string
 	if base := strings.TrimRight(strings.TrimSpace(newsRepoURL), "/"); base != "" {
-		githubURL = base + "/blob/master/issues/" + filename
+		githubURL = base + "/blob/master/" + sourceFile
 	}
 
 	summary := buildNewsSummary(totalItems, highlights)
 
 	return NewsIssue{
+		Kind:         kind,
+		KindLabel:    kindLabel,
 		Slug:         slug,
+		SortKey:      sortKey,
 		Year:         year,
 		Month:        month,
+		Day:          day,
+		IssueRef:     issueRef,
 		DisplayTitle: displayTitle,
 		ShortMonth:   shortMonth,
 		SeasonBadge:  seasonBadge,
@@ -284,10 +390,10 @@ func parseNewsIssue(filename, year, month, raw, newsRepoURL string) (NewsIssue, 
 		Highlights:   highlights,
 		ItemCount:    totalItems,
 		Sections:     sections,
-		LeadHTML:     template.HTML(RenderMarkdownHTML(leadText)),                                      //nolint:gosec // RenderMarkdownHTML escapes all HTML
-		BodyHTML:     template.HTML(RenderNewsMarkdownHTML(strings.TrimSpace(strings.Join(bodyLines, "\n")))), //nolint:gosec // RenderNewsMarkdownHTML escapes all HTML
-		FooterHTML:   template.HTML(RenderMarkdownHTML(strings.TrimSpace(strings.Join(footerLines, "\n")))),   //nolint:gosec // RenderMarkdownHTML escapes all HTML
-		SourceFile:   "issues/" + filename,
+		LeadHTML:     template.HTML(RenderMarkdownHTML(leadText)),                                              //nolint:gosec // RenderMarkdownHTML escapes all HTML
+		BodyHTML:     template.HTML(RenderNewsMarkdownHTML(strings.TrimSpace(strings.Join(bodyLines, "\n")))),   //nolint:gosec // RenderNewsMarkdownHTML escapes all HTML
+		FooterHTML:   template.HTML(RenderMarkdownHTML(strings.TrimSpace(strings.Join(footerLines, "\n")))),     //nolint:gosec // RenderNewsMarkdownHTML escapes all HTML
+		SourceFile:   sourceFile,
 		GitHubURL:    githubURL,
 	}, nil
 }
@@ -337,7 +443,7 @@ func extractPlainItemTitle(heading string) string {
 
 func buildNewsSummary(totalItems int, highlights []string) string {
 	if totalItems == 0 {
-		return "월간 Go 생태계 기술 소식 큐레이션"
+		return "Go 생태계 기술 소식 큐레이션"
 	}
 	if len(highlights) == 0 {
 		return fmt.Sprintf("총 %d개 소식", totalItems)

@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-18",
+  "slug": "2026-12-18-go-vs-rust",
+  "title": "Go vs Rust: 내부 동작 원리로 보는 선택 기준",
+  "summary": "PlanetScale 엔지니어링 블로그가 다룬 Go와 Rust의 컴파일러·런타임 유무, GC 대 소유권 메모리 관리, 고루틴 대 Tokio 동시성 및 데이터 레이스 처리 방식과 실무 선택 기준을 정리합니다.",
+  "source_title": "Go vs Rust: What happens under the hood",
+  "source_author": "Ahmed Darwich (PlanetScale)",
+  "source_date": "2026-12-16",
+  "source_url": "https://planetscale.com/blog/go-vs-rust",
+  "art_direction": "Risograph / Indie Zine",
+  "social_links": [
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/golang.korea/",
+      "published": false
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@golang.korea?hl=ko",
+      "published": false
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com/GolangKorea",
+      "published": false
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/gdggo",
+      "published": false
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+      "published": false
+    }
+  ]
+}

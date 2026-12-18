@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-18",
+  "slug": "2026-12-18-go-256ecc-pqc",
+  "title": "Go, 양자내성암호(PQC) 전환 실전 가이드",
+  "summary": "미국 NSA의 PQC 즉각 전환 권고에 맞춰 Go 팀이 발표한 Go 1.27.5·1.26.12 업데이트, Checksum DB 이중 서명, TLS·SSH 양자내성 키 교환 및 GODEBUG 정책, FIPS 140-3 모듈 v1.26.0 적용 기준을 정리합니다.",
+  "source_title": "Go, 256-bit ECC, and Post-Quantum Cryptography",
+  "source_author": "Filippo Valsorda (Geomys) and Neal Patel (Google)",
+  "source_date": "2026-12-17",
+  "source_url": "https://go.dev/blog/go-256ecc-pqc",
+  "art_direction": "Architectural Blueprint / Drafting",
+  "social_links": [
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/golang.korea/",
+      "published": false
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@golang.korea?hl=ko",
+      "published": false
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com/GolangKorea",
+      "published": false
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/gdggo",
+      "published": false
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/gdg-golang-korea/",
+      "published": false
+    }
+  ]
+}

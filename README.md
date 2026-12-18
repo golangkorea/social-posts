@@ -10,7 +10,9 @@ GDG Golang Korea 공식 소셜 미디어 포스팅 텍스트, 카드뉴스 이�
 ## 폴더 구조 및 네이밍 규칙
 
 - 모든 포스팅 자료는 **작성/발행 기준 날짜(`YYYY-MM-DD/`)** 폴더 아래에 정리합니다.
-- 각 날짜 폴더 구성:
+  - 단건 포스트: `YYYY-MM-DD/` 아래 바로 배치 (예: `2026-12-15/`)
+  - 같은 날짜에 2건 이상: `YYYY-MM-DD/<slug>/` 하위 폴더로 구분 (소문자 영문·숫자·하이픈 조합, 예: `2026-12-18/go-256ecc-pqc/`, `2026-12-18/go-vs-rust/`)
+- 각 포스트 폴더 구성:
   - `post.json`: GitHub Pages 블로그 빌드용 메타데이터 및 채널별 링크(`social_links[]`)
   - `README.md`: 원문 메타데이터, 핵심 요약, 채널별 파일 목록 및 카드뉴스 프리뷰
   - `instagram.md`: 인스타그램 피드 캐러셀 캡션, 스토리 문구 및 해시태그
@@ -59,4 +61,6 @@ go run . -out dist -serve :8080
 
 | 날짜 | 주제 | 원문 링크 | 폴더 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-18 | Go vs Rust: What happens under the hood (내부 동작 원리로 보는 선택) | [planetscale.com/blog/go-vs-rust](https://planetscale.com/blog/go-vs-rust) | [2026-12-18/go-vs-rust](./2026-12-18/go-vs-rust/) |
+| 2026-12-18 | Go, 256-bit ECC, and Post-Quantum Cryptography (Go 양자내성암호 전환 가이드) | [go.dev/blog/go-256ecc-pqc](https://go.dev/blog/go-256ecc-pqc) | [2026-12-18/go-256ecc-pqc](./2026-12-18/go-256ecc-pqc/) |
 | 2026-12-15 | Go Contributions in the LLM Era (LLM 시대의 Go 기여 원칙) | [go.dev/blog/llm-era](https://go.dev/blog/llm-era) | [2026-12-15](./2026-12-15/) |

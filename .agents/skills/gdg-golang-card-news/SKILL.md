@@ -25,7 +25,10 @@ description: Creates date-organized GDG Golang Korea social media posts (Instagr
 
 ### Step 1. 원문 분석 & 팩트 추출
 1. 제공된 URL의 실제 원문을 직접 읽어 정확한 숫자, 날짜, 인용구, 핵심 논점을 추출합니다.
-2. 슬라이드 5~7장 분량의 스토리보드를 설계합니다 (슬라이드당 핵심 메시지 1개, 한글 문구는 짧고 선명하게 유지).
+2. 글의 분량과 밀도에 맞춰 **동적 `5~10장`** 스토리보드를 설계합니다 (슬라이드당 핵심 메시지 1개 원칙, 한글 문구는 짧고 선명하게 유지, 실용 상한 10장):
+   - **5~6장**: 짧은 단신, 밋업·행사 안내, 단일 기능/도구 소개
+   - **7~8장**: 일반 공식 블로그 에세이·정책 정리, 마이너 릴리즈 요약
+   - **9~10장**: 아키텍처 비교, 보안·프로토콜 전환 가이드, 코드·벤치마크가 많은 심층 기술 분석
 
 ### Step 2. 게시글 맞춤 아트 디렉션 선정
 `references/design-system.md`의 아트 디렉션 카탈로그에서 이번 글에 가장 잘 어울리는 1가지를 선택(또는 맞춤 조합)합니다:
@@ -38,10 +41,10 @@ description: Creates date-organized GDG Golang Korea social media posts (Instagr
 ### Step 3. 날짜별 폴더 & 게시글 본문 `.md` 작성 (필수 산출물)
 카드뉴스 이미지만 만들지 말고, **각 소셜 채널에 바로 복사·붙여넣기해 올릴 수 있는 게시글 원고 `.md` 파일을 반드시 함께 작성**합니다.
 
-`YYYY-MM-DD/` 폴더를 생성하고 아래 문서를 작성합니다:
+`YYYY-MM-DD/` 폴더(같은 날짜에 2건 이상 올릴 때는 `YYYY-MM-DD/<slug>/`, 예: `2026-12-18/go-256ecc-pqc/`, `2026-12-18/go-vs-rust/`)를 생성하고 아래 문서를 작성합니다:
 - `post.json`: GitHub Pages 아카이브 빌드용 메타데이터 (`date`, `slug`, `title`, `summary`, `source_title`, `source_author`, `source_date`, `source_url`, `art_direction`, `social_links[]`)
 - `README.md`: 원문 메타데이터, 핵심 요약, 선택한 아트 디렉션, 채널 원고 링크, 이미지 미리보기 표
-- `instagram.md`: 복붙용 피드 캡션 + 해시태그 + 프로필 링크 CTA (`golangkorea.github.io/social`) + 스토리 티저 문구
+- `instagram.md`: 복붙용 피드 캡션 + 해시태그 + 프로필 링크 CTA (`golangkorea.github.io/social`) + `4:5` 원본 비율 업로드 안내 + 스토리 티저 문구
 - `threads.md`: 3~5부작 대화형 타래 (`@golang.korea`, 마지막 글에 원문 링크)
 - `x.md`: 단문(추천 4장 명시) + 4연속 타래 버전
 - `facebook_linkedin.md`: Facebook 페이지(`facebook.com/gdggo`) & LinkedIn(`company/gdg-golang-korea`) 복붙용 상세 본문
@@ -57,10 +60,12 @@ description: Creates date-organized GDG Golang Korea social media posts (Instagr
    - 생성된 `01_cover`를 `read_file`로 직접 검수해 **AI 티가 없는지, 한글 오탈자가 없는지, Gopher가 귀엽고 정확한지** 확인합니다.
 2. **2단계 — 본문(`02`~`0N`) 병렬 생성**:
    - 확정된 `01_cover` 이미지(스타일·종이·잉크·타이포 앵커)와 `gopher_official.png`(캐릭터 앵커) **둘 다** 레퍼런스로 전달해 나머지 슬라이드를 병렬 생성합니다.
+   - 총 8~10장 분량일 때는 503 용량 제한을 피하기 위해 본문 슬라이드를 **4~5장씩 2배치로 나누어 병렬 생성**하고, 페이지 표기는 2자리 0-패딩(`01 / 10`..`10 / 10`)을 사용합니다.
    - 각 슬라이드의 Gopher는 해당 장의 메시지에 맞는 재치 있는 상황(예: 서류 더미, 저울, 청사진, 빨간 교정 연필, 커피잔 등)으로 연출합니다.
-3. **PNG 정규화 & 전수 검수 (필수)**:
-   - 모든 이미지를 `YYYY-MM-DD/images/01_*.png` ~ `0N_*.png`로 저장/변환(`sips -s format png`)합니다.
-   - **모든 장을 `read_file`로 직접 열어** 한글 오탈자, 잘림, 톤 일관성을 검수하고, 문제가 있는 장만 재생성합니다.
+3. **PNG 정규화 · `4:5` (`1080×1350`) 리프레이밍 · 전수 검수 (필수)**:
+   - 모든 이미지를 `YYYY-MM-DD/images/01_*.png` (또는 `YYYY-MM-DD/<slug>/images/01_*.png`)로 저장/변환(`sips -s format png`)합니다.
+   - 인스타그램 피드(`4:5`, `1080×1350`)와 프로필 그리드(`3:4`, 중앙 `1012×1350`) 모두에서 잘림이나 화질 저하가 없도록, Nano Banana 출력(`3:4` `864×1152`)에 대해 `scripts/frame_instagram_4x5.py --dir <images_dir> --mode <grid|mirror>`를 실행해 **최종 `1080×1350` PNG (좌우 `34px` 그리드 안전 여백)**로 맞춥니다.
+   - **모든 장을 `read_file`로 직접 열어** 한글 오탈자, 잘림, 경계선 이음새, 톤 일관성을 검수하고, 문제가 있는 장만 재생성합니다.
 
 > **참고 (선택)**: 코드 스니펫이나 복잡한 표가 많아 픽셀 단위 HTML 렌더링이 꼭 필요한 게시물은 `scripts/render_cards.py` (Headless Chrome `1080×1350`)를 보조 도구로 사용할 수 있습니다.
 

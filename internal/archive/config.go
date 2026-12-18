@@ -14,7 +14,11 @@ import (
 	"strings"
 )
 
-var dateDirPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+var (
+	exactDatePattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+	dateDirPattern   = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+(?:-[a-z0-9]+)*)?$`)
+	slugPattern      = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
+)
 
 // SiteConfig describes global site metadata and footer social channels.
 type SiteConfig struct {
@@ -130,35 +134,101 @@ func validateSite(cfg *SiteConfig) error {
 	return nil
 }
 
-// DiscoverPosts scans rootDir for YYYY-MM-DD directories containing post.json, sorted newest first.
+// DiscoverPosts scans rootDir for YYYY-MM-DD (single post), YYYY-MM-DD/<slug>/ (multi-post),
+// or YYYY-MM-DD-<slug> directories containing post.json, sorted newest first.
 func DiscoverPosts(rootDir string) ([]Post, error) {
 	entries, err := os.ReadDir(rootDir)
 	if err != nil {
 		return nil, fmt.Errorf("read root dir %s: %w", rootDir, err)
 	}
 	var posts []Post
+	seenSlugs := make(map[string]string)
+
+	addPost := func(label, postDir, defaultDate, defaultSlug string) error {
+		post, err := loadPost(postDir, defaultDate, defaultSlug)
+		if err != nil {
+			return fmt.Errorf("load post %s: %w", label, err)
+		}
+		if prevDir, dup := seenSlugs[post.Meta.Slug]; dup {
+			return fmt.Errorf("load post %s: duplicate slug %q (already used by %s)", label, post.Meta.Slug, prevDir)
+		}
+		seenSlugs[post.Meta.Slug] = label
+		posts = append(posts, post)
+		return nil
+	}
+
 	for _, entry := range entries {
 		if !entry.IsDir() || !dateDirPattern.MatchString(entry.Name()) {
 			continue
 		}
 		postDir := filepath.Join(rootDir, entry.Name())
-		metaPath := filepath.Join(postDir, "post.json")
-		if _, err := os.Stat(metaPath); errors.Is(err, os.ErrNotExist) {
+		hasRootMeta := hasPostJSON(postDir)
+
+		if exactDatePattern.MatchString(entry.Name()) {
+			nestedDirs, err := discoverNestedPostDirs(postDir)
+			if err != nil {
+				return nil, fmt.Errorf("scan nested posts in %s: %w", entry.Name(), err)
+			}
+			if hasRootMeta && len(nestedDirs) > 0 {
+				return nil, fmt.Errorf("cannot mix root post.json and nested post folders in %s", entry.Name())
+			}
+			if len(nestedDirs) > 0 {
+				for _, childName := range nestedDirs {
+					label := entry.Name() + "/" + childName
+					childDir := filepath.Join(postDir, childName)
+					if err := addPost(label, childDir, entry.Name(), entry.Name()+"-"+childName); err != nil {
+						return nil, err
+					}
+				}
+				continue
+			}
+			if hasRootMeta {
+				if err := addPost(entry.Name(), postDir, entry.Name(), entry.Name()); err != nil {
+					return nil, err
+				}
+			}
 			continue
 		}
-		post, err := loadPost(postDir, entry.Name())
-		if err != nil {
-			return nil, fmt.Errorf("load post %s: %w", entry.Name(), err)
+
+		if hasRootMeta {
+			if err := addPost(entry.Name(), postDir, entry.Name()[:10], entry.Name()); err != nil {
+				return nil, err
+			}
 		}
-		posts = append(posts, post)
 	}
 	slices.SortFunc(posts, func(a, b Post) int {
-		return cmp.Compare(b.Meta.Date, a.Meta.Date)
+		return cmp.Or(
+			cmp.Compare(b.Meta.Date, a.Meta.Date),
+			cmp.Compare(b.Meta.Slug, a.Meta.Slug),
+		)
 	})
 	return posts, nil
 }
 
-func loadPost(postDir, dirName string) (Post, error) {
+func hasPostJSON(dir string) bool {
+	_, err := os.Stat(filepath.Join(dir, "post.json"))
+	return err == nil
+}
+
+func discoverNestedPostDirs(dateDir string) ([]string, error) {
+	entries, err := os.ReadDir(dateDir)
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, entry := range entries {
+		if !entry.IsDir() || !slugPattern.MatchString(entry.Name()) {
+			continue
+		}
+		if hasPostJSON(filepath.Join(dateDir, entry.Name())) {
+			names = append(names, entry.Name())
+		}
+	}
+	slices.Sort(names)
+	return names, nil
+}
+
+func loadPost(postDir, defaultDate, defaultSlug string) (Post, error) {
 	raw, err := os.ReadFile(filepath.Join(postDir, "post.json"))
 	if err != nil {
 		return Post{}, err
@@ -167,8 +237,11 @@ func loadPost(postDir, dirName string) (Post, error) {
 	if err := json.Unmarshal(raw, &meta); err != nil {
 		return Post{}, fmt.Errorf("parse post.json: %w", err)
 	}
-	meta.Date = cmp.Or(strings.TrimSpace(meta.Date), dirName)
-	meta.Slug = cmp.Or(strings.TrimSpace(meta.Slug), dirName)
+	meta.Date = cmp.Or(strings.TrimSpace(meta.Date), defaultDate)
+	meta.Slug = cmp.Or(strings.TrimSpace(meta.Slug), defaultSlug)
+	if !slugPattern.MatchString(meta.Slug) {
+		return Post{}, fmt.Errorf("invalid slug %q: must match %s", meta.Slug, slugPattern.String())
+	}
 	if strings.TrimSpace(meta.Title) == "" {
 		return Post{}, errors.New("post.json requires non-empty title")
 	}

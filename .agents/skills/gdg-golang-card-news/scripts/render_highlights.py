@@ -86,6 +86,21 @@ PALETTES = {
         "code_inline_border": "#CFC5B2",
         "code_default": "dark",
     },
+    "risograph-cobalt": {
+        "bg": "#F6F2E9",
+        "surface": "#ECE6D8",
+        "ink": "#1D1C1A",
+        "muted": "#66615A",
+        "accent": "#1D4E89",
+        "accent2": "#D4881A",
+        "border": "#CFC8B8",
+        "hl_bg": "#F6E27A",
+        "hl_ink": "#1D1C1A",
+        "link": "#1D4E89",
+        "code_inline_bg": "#EAE3D4",
+        "code_inline_border": "#CEC6B6",
+        "code_default": "dark",
+    },
     "swiss": {
         "bg": "#FAF9F6",
         "surface": "#F0EFEA",
@@ -190,7 +205,21 @@ def png_dimensions(path: Path) -> tuple[int, int]:
 
 
 def render_inline_markup(text: str) -> str:
-    """Safely render `code`, [link](url), **bold**, and ==highlight== inline markup."""
+    """Safely render ==highlight== (allowing nested `code`), `code`, [link](url), and **bold**."""
+    out: list[str] = []
+    pos = 0
+    for m in re.finditer(r"==(.+?)==", text):
+        if m.start() > pos:
+            out.append(_format_inline_no_hl(text[pos : m.start()]))
+        inner = _format_inline_no_hl(m.group(1))
+        out.append(f'<mark class="hl">{inner}</mark>')
+        pos = m.end()
+    if pos < len(text):
+        out.append(_format_inline_no_hl(text[pos:]))
+    return "".join(out)
+
+
+def _format_inline_no_hl(text: str) -> str:
     parts: list[str] = []
     pos = 0
     for m in re.finditer(r"`([^`]+)`", text):
@@ -211,7 +240,6 @@ def _format_non_code(segment: str) -> str:
         escaped,
     )
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
-    escaped = re.sub(r"==([^=]+)==", r'<mark class="hl">\1</mark>', escaped)
     return escaped
 
 
@@ -388,6 +416,12 @@ def build_common_css(palette_name: str, is_card: bool, width: int) -> str:
       border-radius: 3px;
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
+    }}
+    mark.hl code.inline-code {{
+      background: rgba(17, 18, 20, 0.11);
+      border-color: rgba(17, 18, 20, 0.24);
+      color: var(--hl-ink);
+      padding: 0 5px;
     }}
     .fake-link {{
       color: var(--link);

@@ -34,8 +34,8 @@
 ## 채널별 포스팅 파일
 
 - [instagram.md](./instagram.md) — 인스타그램 피드 캐러셀 캡션 + 스토리 문구
-- [threads.md](./threads.md) — Threads 5부작 타래 초안
-- [x.md](./x.md) — X(구 트위터) 단문 + 타래 초안 (추천 첨부 4장 포함)
+- [threads.md](./threads.md) — Threads 6부작 타래 초안 (요약 카드 + 원문/코드 하이라이트 페어링)
+- [x.md](./x.md) — X(구 트위터) 단문 + 5연속 타래 초안 (`images/` 7장 + `highlights/` 6장 페어링)
 - [facebook_linkedin.md](./facebook_linkedin.md) — Facebook 페이지 & LinkedIn 상세 본문
 
 ---
@@ -53,3 +53,16 @@
 | 05 | `images/05_tutorials.png` | 튜토리얼 — 2026 Go 툴링 · `//go:embed` 내부 · 확률적 자료구조 | ![05_tutorials](./images/05_tutorials.png) |
 | 06 | `images/06_deep_dives.png` | 기술글 & 회고 — Resend 전환 · GUI 5종 · PGO · `return {}, err` | ![06_deep_dives](./images/06_deep_dives.png) |
 | 07 | `images/07_outro.png` | 아카이브 안내 — 11월호 전체 보기 & 커뮤니티 질문 | ![07_outro](./images/07_outro.png) |
+
+---
+
+## 원문 & 코드 하이라이트 (`highlights/`, Threads · X 타래 병행 첨부용)
+
+| 순서 | 파일 | 종류 | 내용 | 미리보기 |
+| :---: | :--- | :--- | :--- | :--- |
+| 01 | `highlights/01_excerpt_17years_dark.png` | 원문 형광펜 클립 (다크) | `go.dev/blog/17years` — Go 1.26·1.27 성과, Go 1.28 SIMD & 2027 로드맵 발췌 | ![01_excerpt_17years_dark](./highlights/01_excerpt_17years_dark.png) |
+| 02 | `highlights/02_excerpt_jsonv2_dark.png` | 원문 형광펜 클립 (다크) | `go.dev/blog/jsonv2` — 안전한 기본값, 언마샬링 최대 10배 성능, v1↔v2 호환 | ![02_excerpt_jsonv2_dark](./highlights/02_excerpt_jsonv2_dark.png) |
+| 03 | `highlights/03_code_jsonv2_migration_card.png` | 코드 하이라이트 카드 (`4:5`) | `encoding/json/v2` 옵션 기반 점진 전환 & `MarshalJSONTo` 스트리밍 인터페이스 | ![03_code_jsonv2_migration_card](./highlights/03_code_jsonv2_migration_card.png) |
+| 04 | `highlights/04_excerpt_oss_releases_dark.png` | 원문 형광펜 클립 (다크) | `go-yaml v4`, Yaegi v2(1,044/1,066), Ekuma(99.99%, 8배), GoLand 2026.3, `tabc` | ![04_excerpt_oss_releases_dark](./highlights/04_excerpt_oss_releases_dark.png) |
+| 05 | `highlights/05_code_go128_literals_card.png` | 코드 하이라이트 카드 (`4:5`) | Go 1.26 `new(expr)` & Go 1.28 `return {}, err` Before/After 코드 비교 | ![05_code_go128_literals_card](./highlights/05_code_go128_literals_card.png) |
+| 06 | `highlights/06_excerpt_deepdives_dark.png` | 원문 형광펜 클립 (다크) | 16KB 확률적 자료구조, `//go:embed`, Resend 전환, GUI 5종 & PGO 내부 | ![06_excerpt_deepdives_dark](./highlights/06_excerpt_deepdives_dark.png) |

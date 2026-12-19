@@ -45,14 +45,15 @@ description: Creates date-organized GDG Golang Korea social media posts (Instagr
 - `post.json`: GitHub Pages 아카이브 빌드용 메타데이터 (`date`, `slug`, `title`, `summary`, `source_title`, `source_author`, `source_date`, `source_url`, `art_direction`, `social_links[]`)
 - `README.md`: 원문 메타데이터, 핵심 요약, 선택한 아트 디렉션, 채널 원고 링크, 이미지 미리보기 표
 - `instagram.md`: 복붙용 피드 캡션 + 해시태그 + 프로필 링크 CTA (`golangkorea.github.io/social`) + `4:5` 원본 비율 업로드 안내 + 스토리 티저 문구
-- `threads.md`: 3~5부작 대화형 타래 (`@golang.korea`, 마지막 글에 원문 링크; `highlights/` 폴더가 있을 때는 각 `[k/N]` 타래 헤더에 `images/`와 `highlights/` 첨부 조합을 함께 명시)
-- `x.md`: 단문(추천 4장 명시) + 4연속 타래 버전 (`highlights/` 폴더가 있을 때는 각 타래 트윗당 최대 4장 한도 내에서 `images/` + `highlights/` 원문·코드 하이라이트 페어링 명시)
+- `threads.md`: 3~5부작 대화형 타래 + 마지막 링크 단독 스레드 (`@golang.korea`; 외부 링크는 본문/이미지 타래에 묶지 않고 링크당 1개씩 별도 무이미지 답글로 분리. `highlights/` 폴더가 있을 때는 각 `[k/N]` 타래 헤더에 `images/`와 `highlights/` 첨부 조합을 함께 명시)
+- `x.md`: 단문(추천 4장 명시) + 연속 타래 버전 (타래에서는 외부 링크를 본문/이미지 트윗에 넣지 않고 링크당 1개씩 별도 무이미지 트윗으로 분리. `highlights/` 폴더가 있을 때는 각 타래 트윗당 최대 4장 한도 내에서 `images/` + `highlights/` 원문·코드 하이라이트 페어링 명시)
 - `facebook_linkedin.md`: Facebook 페이지(`facebook.com/gdggo`) & LinkedIn(`company/gdg-golang-korea`) 복붙용 상세 본문
 
 **게시글 `.md` 작성 원칙 (Anti-AI-Copy)**:
 - `## 복붙용 본문` 내부에는 인스타·스레드·페북·링크드인에서 그대로 노출되는 **마크다운 문법(`**굵게**`, `###` 등)을 넣지 않습니다.**
 - `🤯👉📌1️⃣2️⃣✅⚠️` 같은 전형적인 AI 이모지 도배를 피하고, GDG Golang Korea 운영진이 개발자 커뮤니티에 담백하게 공유하는 자연스러운 한국어 톤으로 씁니다.
 - "어제/오늘" 같은 시점 의존 표현 대신 원문 발행일이나 "최근" 표현을 사용해 언제 발행해도 어색하지 않게 합니다.
+- **타래 링크 단독 분리 원칙 (Threads · X)**: 타래(스레드)로 발행할 때는 이미지가 첨부된 본문 글에 외부 링크를 넣거나 여러 URL을 한 글에 묶지 않습니다. 웹 아카이브, GitHub, 원문 블로그 등 외부 링크는 본문/이미지 타래가 끝난 뒤 **링크 1개당 별도 무이미지 스레드(트윗)로 하나씩 분리**해 링크 미리보기 카드(OG 카드) 노출, 도달률, 글자 수 여유를 확보합니다.
 
 ### Step 4. Nano Banana (`image-generator`) 2단계 앵커 생성
 1. **1단계 — 커버(`01_cover`) 먼저 단독 생성**:

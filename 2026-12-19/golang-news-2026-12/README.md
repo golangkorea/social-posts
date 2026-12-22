@@ -34,8 +34,8 @@
 ## 채널별 포스팅 파일
 
 - [instagram.md](./instagram.md) — 인스타그램 피드 캐러셀 캡션 + 스토리 문구
-- [threads.md](./threads.md) — Threads 5부작 타래 초안
-- [x.md](./x.md) — X(구 트위터) 단문 + 타래 초안 (추천 첨부 4장 포함)
+- [threads.md](./threads.md) — Threads 8부작 타래 초안 (요약 카드 + 원문/코드 하이라이트 페어링 + 링크 단독 분리)
+- [x.md](./x.md) — X(구 트위터) 단문 + 7연속 타래 초안 (`images/` 7장 + `highlights/` 6장 페어링 + 링크 단독 분리)
 - [facebook_linkedin.md](./facebook_linkedin.md) — Facebook 페이지 & LinkedIn 상세 본문
 
 ---
@@ -53,3 +53,16 @@
 | 05 | `images/05_tutorials.png` | 튜토리얼 — eBPF Docker 모니터 · GUI 내부 동작 · AST flag.Usage | ![05_tutorials](./images/05_tutorials.png) |
 | 06 | `images/06_deep_dives.png` | 기술글 & 포스트모템 — Honeycomb 장애 · cgo · 뮤테이션 테스트 · Ebitengine | ![06_deep_dives](./images/06_deep_dives.png) |
 | 07 | `images/07_outro.png` | 아카이브 안내 — 전체 원문 링크 & 커뮤니티 질문 | ![07_outro](./images/07_outro.png) |
+
+---
+
+## 원문 & 코드 하이라이트 (`highlights/`, Threads · X 타래 병행 첨부용)
+
+| 순서 | 파일 | 종류 | 내용 | 미리보기 |
+| :---: | :--- | :--- | :--- | :--- |
+| 01 | `highlights/01_excerpt_pqc_go128_dark.png` | 원문 형광펜 클립 (다크) | Go 1.27.5·1.26.12 PQC 패치, Go 1.28 RC1 초안, LLM 시대 6대 기여 원칙 | ![01_excerpt_pqc_go128_dark](./highlights/01_excerpt_pqc_go128_dark.png) |
+| 02 | `highlights/02_excerpt_web_ai_dark.png` | 원문 형광펜 클립 (다크) | Laravel Go 베타, Next.js `route.go` 실험 지원, Charm Crush 1.0 | ![02_excerpt_web_ai_dark](./highlights/02_excerpt_web_ai_dark.png) |
+| 03 | `highlights/03_code_embed_ast_usage_card.png` | 코드 하이라이트 카드 (`4:5`) | `//go:embed` + `go/ast`로 패키지 주석과 CLI `flag.Usage` 동기화 | ![03_code_embed_ast_usage_card](./highlights/03_code_embed_ast_usage_card.png) |
+| 04 | `highlights/04_excerpt_infra_kernel_dark.png` | 원문 형광펜 클립 (다크) | Datadog PG Proxy, `go-linux`, TinyGo 0.45 `reflect` 확대 | ![04_excerpt_infra_kernel_dark](./highlights/04_excerpt_infra_kernel_dark.png) |
+| 05 | `highlights/05_code_cgo_pointer_trap_card.png` | 코드 하이라이트 카드 (`4:5`) | `cgo` 포인터 검사 구문 수준 함정 Before/After 코드 비교 | ![05_code_cgo_pointer_trap_card](./highlights/05_code_cgo_pointer_trap_card.png) |
+| 06 | `highlights/06_excerpt_postmortems_dark.png` | 원문 형광펜 클립 (다크) | Honeycomb `RWMutex`/`GOMEMLIMIT`, AI 뮤테이션 테스트, eBPF/Fyne, Ebitengine | ![06_excerpt_postmortems_dark](./highlights/06_excerpt_postmortems_dark.png) |
